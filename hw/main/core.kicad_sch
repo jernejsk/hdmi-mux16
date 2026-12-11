@@ -6145,7 +6145,7 @@
 		(uuid "3b54179f-664a-5654-92d5-ea8ed77be765")
 	)
 	(label "MUX_D2P"
-		(at 200.66 78.74 180)
+		(at 200.66 93.98 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6153,10 +6153,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "660628d4-f525-5303-8325-579395953178")
+		(uuid "b7c1675e-eb4e-5d7c-b179-86b2977ea84f")
 	)
 	(label "MUX_D2N"
-		(at 200.66 81.28 180)
+		(at 200.66 96.52 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6164,7 +6164,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "22cf3045-32e2-54fd-95a0-93a458e6aabb")
+		(uuid "cb227b19-1257-599d-bc2b-c8aa62de22ac")
 	)
 	(label "RD_D2P"
 		(at 231.14 78.74 0)
@@ -6189,7 +6189,7 @@
 		(uuid "49e6c200-ca2f-56d7-8f68-f4a98a8702ef")
 	)
 	(label "MUX_D1P"
-		(at 200.66 83.82 180)
+		(at 200.66 88.9 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6197,10 +6197,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f09b0fd3-1be6-5d75-8437-cb6eb26d4794")
+		(uuid "46087102-bd40-5a2e-80f0-25369f391529")
 	)
 	(label "MUX_D1N"
-		(at 200.66 86.36 180)
+		(at 200.66 91.44 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6208,7 +6208,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "858f0c75-61f7-50dc-9c80-a4f35db17c80")
+		(uuid "5f86f227-b36b-5449-af1d-ac045b70ba2b")
 	)
 	(label "RD_D1P"
 		(at 231.14 83.82 0)
@@ -6233,7 +6233,7 @@
 		(uuid "4a2396e7-64dc-5c50-a658-aba070364fed")
 	)
 	(label "MUX_D0P"
-		(at 200.66 88.9 180)
+		(at 200.66 83.82 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6241,10 +6241,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "16471b3a-d1de-5f9c-9be4-8f41cffcb1fa")
+		(uuid "c8895613-7b54-5a5d-8f63-52d4506ddf8e")
 	)
 	(label "MUX_D0N"
-		(at 200.66 91.44 180)
+		(at 200.66 86.36 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6252,7 +6252,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "c21fc9ed-4f18-5cb5-8f4e-a5c0f2ccc001")
+		(uuid "5e6f8eb6-b646-5932-b4c6-49e4ecb5345b")
 	)
 	(label "RD_D0P"
 		(at 231.14 88.9 0)
@@ -6277,7 +6277,7 @@
 		(uuid "a1d31932-f88f-50e9-96da-18711ff3e371")
 	)
 	(label "MUX_CKP"
-		(at 200.66 93.98 180)
+		(at 200.66 78.74 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6285,10 +6285,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "dd4360ca-9304-53fd-a0e9-26ea8a3832eb")
+		(uuid "4fa39839-9111-5bf1-957f-dc4ea5e43d0f")
 	)
 	(label "MUX_CKN"
-		(at 200.66 96.52 180)
+		(at 200.66 81.28 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6296,7 +6296,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8b4c9a67-184f-5032-831f-39015120f0c3")
+		(uuid "b1626b55-c0ed-5598-be3c-94d489b279a5")
 	)
 	(label "RD_CKP"
 		(at 231.14 93.98 0)
@@ -8943,7 +8943,7 @@
 		(at 347.98 127)
 		(uuid "0826b76b-e1c3-5ec1-83d0-76ce83696989")
 	)
-	(text "L4: port B = left half (SEL_F high), port A = right half. TDP0604 in I2C mode (MODE floating, 7-bit address 0x5C), linear mode and EQ set by firmware. Every TMDS lane crosses P/N once between L4 and the TDP0604 (layout only, nets unchanged)."
+	(text "L4: port B = left half (SEL_F high), port A = right half. TDP0604 in I2C mode (MODE floating, 7-bit address 0x5C); firmware sets LANE_SWAP (0x0A bit 7), linear mode and EQ. Inputs are wired lane-swapped (MUX CK -> IN_D2 .. MUX D2 -> IN_CLK). Every lane crosses P/N once between L4 and the TDP0604 (layout only, nets unchanged)."
 		(exclude_from_sim no)
 		(at 25.4 20.32 0)
 		(effects
@@ -8952,7 +8952,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "95cdf2b5-f61a-558a-a4ab-c8445f1b72c6")
+		(uuid "d8402bff-44f5-5baa-a42f-e6b64af1a3d7")
 	)
 	(embedded_fonts no)
 )

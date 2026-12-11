@@ -112,8 +112,9 @@ def tree_sheet(side):
 def core_sheet():
     s = d.sheet('Core', 'core.kicad_sch', 'L4 final mux, TDP0604 redriver, output demux, HPD kill', paper='A2')
     s.text('L4: port B = left half (SEL_F high), port A = right half. TDP0604 in I2C mode (MODE floating, '
-           '7-bit address 0x5C), linear mode and EQ set by firmware. Every TMDS lane crosses P/N once '
-           'between L4 and the TDP0604 (layout only, nets unchanged).', (25.4, 20.32))
+           '7-bit address 0x5C); firmware sets LANE_SWAP (0x0A bit 7), linear mode and EQ. Inputs are wired '
+           'lane-swapped (MUX CK -> IN_D2 .. MUX D2 -> IN_CLK). Every lane crosses P/N once between L4 '
+           'and the TDP0604 (layout only, nets unchanged).', (25.4, 20.32))
     c.ts3dv642(s, (71.12, 106.68), 'MUX', 'M3R', 'M3L', 'MUX_EN', 'SEL_F')
     c.tdp0604(s, (215.9, 106.68), 'MUX', 'RD', 'TDP_EN', 'RD_HPDIN', 'MUX_HPD', 'I2C1_SCL', 'I2C1_SDA',
               'RD_LVSCL', 'RD_LVSDA', straps={'17': 'RD_MODE'})
