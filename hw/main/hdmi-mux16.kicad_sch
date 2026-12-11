@@ -1,0 +1,397 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "1ee86890-bc89-54bf-b1c1-a935a38c224b")
+	(paper "A4")
+	(title_block
+		(title "HDMI-MUX16 16:2 HDMI 2.0 switch")
+		(rev "A")
+		(company "HDMI-MUX16")
+	)
+	(lib_symbols)
+	(sheet
+		(at 30.48 40.64)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "827b436d-3e4f-5a62-a807-999a9357b9e6")
+		(property "Sheetname" "Power"
+			(at 30.48 39.9284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 30.48 66.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "hdmi-mux16"
+				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 106.68 40.64)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5b1545cc-f41f-518f-a6d7-7688c5e4ded8")
+		(property "Sheetname" "USB"
+			(at 106.68 39.9284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "usb.kicad_sch"
+			(at 106.68 66.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "hdmi-mux16"
+				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 182.88 40.64)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "e55f1ba6-98c5-5571-a0e5-fc2d59f7fc08")
+		(property "Sheetname" "MCU"
+			(at 182.88 39.9284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 182.88 66.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "hdmi-mux16"
+				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 259.08 40.64)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "25a47cd8-8382-5b0d-9bfb-5aad55f6844f")
+		(property "Sheetname" "Inputs left"
+			(at 259.08 39.9284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "in_l.kicad_sch"
+			(at 259.08 66.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "hdmi-mux16"
+				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 30.48 91.44)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "94536b7c-69f0-5e55-a76b-2d5600ccf4c3")
+		(property "Sheetname" "Tree left"
+			(at 30.48 90.7284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "tree_l.kicad_sch"
+			(at 30.48 117.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "hdmi-mux16"
+				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 106.68 91.44)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "7a6c3edd-6406-5f07-88cb-efe9b348ed0d")
+		(property "Sheetname" "Core"
+			(at 106.68 90.7284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "core.kicad_sch"
+			(at 106.68 117.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "hdmi-mux16"
+				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 182.88 91.44)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9daf07f2-c3f6-5b97-8361-be146b875bad")
+		(property "Sheetname" "Outputs"
+			(at 182.88 90.7284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "out.kicad_sch"
+			(at 182.88 117.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "hdmi-mux16"
+				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 259.08 91.44)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9e523569-6069-51ba-b058-7a47fab11543")
+		(property "Sheetname" "Tree right"
+			(at 259.08 90.7284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "tree_r.kicad_sch"
+			(at 259.08 117.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "hdmi-mux16"
+				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b"
+					(page "9")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 30.48 142.24)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "3a7ca91c-b5e1-5f79-b007-b1fad61d8566")
+		(property "Sheetname" "Inputs right"
+			(at 30.48 141.5284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "in_r.kicad_sch"
+			(at 30.48 168.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "hdmi-mux16"
+				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b"
+					(page "10")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

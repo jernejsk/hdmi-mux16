@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "hdmi-mux16")(type "KiCad")(uri "${KIPRJMOD}/../lib/hdmi-mux16.kicad_sym")(options "")(descr "HDMI-MUX16 symbols (gen/symlib.py)"))
+)

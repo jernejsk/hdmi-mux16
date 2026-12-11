@@ -1,0 +1,242 @@
+(footprint "DC-005_C16214"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "DC-005 barrel jack 5.5x2.0 mm, THT (LCSC C16214)")
+	(property "Reference" "REF**"
+		(at 0 -6.3 0)
+		(layer "F.SilkS")
+		(uuid "3facd405-159b-47a7-b452-d40124e7626a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "DC-005_C16214"
+		(at 0 6.3 0)
+		(layer "F.Fab")
+		(uuid "abe76234-021f-4093-8397-a6d22ad81382")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6d0129b7-7452-460c-a340-11007e3b2e32")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4f34daf2-de22-41f9-986b-23c7a0905dea")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC Part" "C16214"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e8b44c4b-967b-4e45-89cc-29bcebee48a8")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -10.65 -6.75)
+		(end 3.55 -6.75)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "704dcc05-095f-4d96-8c97-b76ee24fe121")
+	)
+	(fp_line
+		(start -10.65 -6.74)
+		(end -10.65 2.25)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e9f9a1bc-52df-437d-b985-3f0f9523a650")
+	)
+	(fp_line
+		(start -10.65 2.25)
+		(end -2.49 2.25)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "f9accd3e-4b13-4042-8ce1-0f0beceede5b")
+	)
+	(fp_line
+		(start -7.89 -6.74)
+		(end -7.89 2.26)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ebbcb370-41ad-4f6f-89a8-5c825773f48b")
+	)
+	(fp_line
+		(start -1.85 2.25)
+		(end -2.49 2.25)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "f16c0fb6-9f3d-4f25-bf12-1172f35aefbd")
+	)
+	(fp_line
+		(start 3.55 -6.75)
+		(end 3.55 -4.29)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "31102611-d9b1-4c57-8898-10912aa6d320")
+	)
+	(fp_line
+		(start 3.55 -0.31)
+		(end 3.55 2.25)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "21d166d2-0a81-429f-99a5-37d2bc4a10bf")
+	)
+	(fp_line
+		(start 3.55 2.25)
+		(end 2.55 2.25)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "382fc4fe-b2a9-47ab-8f9c-ea9786128414")
+	)
+	(fp_circle
+		(center 3.55 2.5)
+		(end 3.58 2.5)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "bae3769d-6633-45b3-b2cb-366308133ad2")
+	)
+	(fp_line
+		(start -10.65 -6.7)
+		(end 3.55 -6.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "cac7e294-57b4-4006-aca3-36d54ef1c27a")
+	)
+	(fp_line
+		(start -10.65 2.1)
+		(end -10.65 -6.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "48aacd09-2fa2-4f09-89f6-79adbff1d6c3")
+	)
+	(fp_line
+		(start 3.55 -6.7)
+		(end 3.55 2.1)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "e7c72b30-663c-4cd6-a098-0f2dd5c41971")
+	)
+	(fp_line
+		(start 3.55 2.1)
+		(end -10.65 2.1)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "f05ac124-d371-4a8c-b29a-dd47597ae8a0")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "38381ad5-bc3d-4eb1-9bf1-8e6b18c7b6f4")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole oval
+		(at 3.15 -2.3 90)
+		(size 3.5 1.5)
+		(drill oval 2.999994 0.999998)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "6b7c9584-301f-47ab-96df-25b96c61c13e")
+	)
+	(pad "2" thru_hole oval
+		(at -3.15 -2.3 270)
+		(size 3.5 1.5)
+		(drill oval 2.999994 0.999998)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d3197395-1f6f-424d-acf7-e9282126d2a7")
+	)
+	(pad "3" thru_hole oval
+		(at 0.15 2.3)
+		(size 3.5 1.3)
+		(drill oval 2.999994 0.799998)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "60d060a1-21ad-45cb-96cb-134adfdf6f23")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/hdmi-mux16.3dshapes/DC-005_C16214.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 90)
+		)
+	)
+)
