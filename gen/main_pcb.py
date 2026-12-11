@@ -13,6 +13,7 @@ GEN = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, GEN)
 import pcbnew  # noqa: E402
 from pcbbase import B, F, IN1, IN2, Pcb, read_netlist  # noqa: E402
+from main_place import place_all  # noqa: E402
 from project import write_project  # noqa: E402
 from tmds import SEP, T225, Bundle, Line, length, unit  # noqa: E402
 
@@ -26,8 +27,8 @@ W, H = 124.0, 180.5
 CONN_X = 7.9                 # HDMI footprint origin from the edge (mouth flush with the edge)
 CONN_Y0, CONN_P = 15.0, 21.0
 PAD_X = CONN_X + 3.36        # signal pad centre line (left side)
-X1, X2, X3 = 25.6, 39.6, 53.55
-Y4, YT, YD = 77.5, 61.0, 43.0
+X1, X2, X3 = 25.6, 39.6, 52.55
+Y4, YT, YD = 79.0, 62.5, 44.5
 PITCH = 1.2                  # pair pitch in bundles (gap 0.55)
 P_LO, P_HI = 1.15, 1.15       # pitch at S-turn corners (inter-pair skew trick, see route_s)
 LANES = ('CK', 'D0', 'D1', 'D2')       # top to bottom at a left-edge connector
@@ -165,13 +166,14 @@ def jog_need(cur, tgt):
     return b.centres_to(0.0, tgt)
 
 
-def route_s(start, end, net, p1, p2, prep=None, lead1=0.75, fan=None, nfan=3):
+def route_s(start, end, net, p1, p2, prep=None, lead1=0.75, fan=None, nfan=3, x0=0.0):
     """S-shaped bundle from start pads (leaving +x) to end pads (entered +x): east, a diagonal as
     straight as the end zones allow, east. Each turn is chamfered into two kinks. Pair pitch is p1
     at the first turn and p2 at the second: a pitch difference trades inter-pair skew between the
     two turns. prep(bd) does the moves next to the start pads and returns the arc length after
     them (default: spread to p1 from 1.35 mm). fan: extra length per lane (LANES order) added on
-    the diagonal by nfan staggered sideways excursions towards the side of the longest extra."""
+    the diagonal by nfan staggered sideways excursions towards the side of the longest extra.
+    x0: extra straight before the first turn, room for the sideband escapes inside the turn."""
     xs, ys = centre(start)
     xe, ye = centre(end)
     prep = prep or (lambda bd: bd.centres_to(1.35, spread(p1)))
@@ -186,7 +188,7 @@ def route_s(start, end, net, p1, p2, prep=None, lead1=0.75, fan=None, nfan=3):
         t4 = math.tan(th / 4)
         c1 = (0.25 + 2 * om1 * t4) / (2 * math.cos(th / 2))
         c2 = (0.25 + 2 * om2 * t4) / (2 * math.cos(th / 2))
-        xa = xs + s0 + om1 * t4 + 0.25 + c1
+        xa = xs + s0 + om1 * t4 + 0.25 + c1 + x0
         xb = xe - lead1 - dfin - om2 * t4 - 0.25 - c2
         th = math.atan2(abs(ye - ys), xb - xa)
     if xb < xa:
@@ -376,7 +378,7 @@ def route_tree_s(pcb, src, report, fans=None):
     for half in (0, 1):
         hi_first = right != bool(half)                   # left half: right turns at P_HI
         p1, p2 = (P_HI, P_LO) if hi_first else (P_LO, P_HI)
-        bd = route_s(start, end, net, p1, p2, fan=(fans or {}).get(half))
+        bd = route_s(start, end, net, p1, p2, fan=(fans or {}).get(half), x0=X0_TURN)
         if half == 0:
             report.update(emit(pcb, bd))
         else:
@@ -393,7 +395,7 @@ def route_l3_l4(pcb, report):
         report.update(emit(pcb, bd))
 
 
-XO_PITCH = 2.2                 # lane pitch in the L4 -> TDP0604 crossover row
+XO_PITCH = 2.5                 # lane pitch in the L4 -> TDP0604 crossover row
 
 
 def crossover(pcb, x, y, pnet, nnet, t1=0.5):
@@ -476,7 +478,8 @@ def route_l4_tdp(pcb, report):
     report.update(tot)
 
 
-OUT_DX = 12.5                  # OUT-A / OUT-B centre offset from the board centre line
+X0_TURN = 1.0                  # extra straight before the first turn of a tree S (sideband escapes)
+OUT_DX = 13.0                  # OUT-A / OUT-B centre offset from the board centre line
 
 
 def place_outputs(pcb):
@@ -603,12 +606,26 @@ def fan_plan(rep):
     return fans
 
 
-def main():
+def tmds(fast=False):
+    """board with the TMDS copper; fast reuses the inter-pair fans of the last full run"""
+    import json
     comps, nets = read_netlist(PRJ + '.kicad_sch', os.path.join(HW, 'build', 'netlist.net'))
-    _, rep = build(comps, nets)
-    fans = fan_plan(rep)
+    fj = os.path.join(HW, 'build', 'fans.json')
+    if fast and os.path.exists(fj):
+        fans = {int(k): v for k, v in json.load(open(fj)).items()}
+    else:
+        _, rep = build(comps, nets)
+        fans = fan_plan(rep)
+        json.dump(fans, open(fj, 'w'))
     print('fans', {k: [round(v, 2) for v in f] for k, f in fans.items()})
-    pcb, rep = build(comps, nets, fans)
+    return build(comps, nets, fans)
+
+
+def main():
+    pcb, rep = tmds('--fast' in sys.argv)
+    _, fail = place_all(pcb, W, H, cy, r180, right_net)
+    if fail:
+        print('not placed or escaped:', ' '.join(map(str, fail)))
     pcb.save()
     write_project(HW, 'hdmi-mux16')
     print(length_report(rep, os.path.join(HW, 'build', 'tmds_lengths.txt')))

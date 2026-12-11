@@ -46,7 +46,7 @@ def write_project(hwdir, name):
                 _cls('TMDS', 0.15, TMDS_W, 0),
                 _cls('USB', 0.15, USB_W, 1, dp=(USB_W, USB_S)),
                 _cls('Power', 0.15, 0.3, 2),
-                _cls('Supply', 0.2, 0.5, 3, via=(0.8, 0.4)),
+                _cls('Supply', 0.15, 0.5, 3, via=(0.8, 0.4)),
             ],
             'meta': {'version': 4},
             'net_colors': None,

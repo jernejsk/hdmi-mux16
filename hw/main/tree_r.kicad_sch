@@ -1299,7 +1299,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm"
+		(property "Footprint" "hdmi-mux16:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_EPV"
 			(at 71.12 96.52 0)
 			(effects
 				(font
@@ -1498,7 +1498,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm"
+		(property "Footprint" "hdmi-mux16:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_EPV"
 			(at 203.2 96.52 0)
 			(effects
 				(font
@@ -1697,7 +1697,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm"
+		(property "Footprint" "hdmi-mux16:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_EPV"
 			(at 335.28 96.52 0)
 			(effects
 				(font
@@ -1896,7 +1896,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm"
+		(property "Footprint" "hdmi-mux16:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_EPV"
 			(at 467.36 96.52 0)
 			(effects
 				(font
@@ -2095,7 +2095,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm"
+		(property "Footprint" "hdmi-mux16:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_EPV"
 			(at 137.16 228.6 0)
 			(effects
 				(font
@@ -2294,7 +2294,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm"
+		(property "Footprint" "hdmi-mux16:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_EPV"
 			(at 401.32 228.6 0)
 			(effects
 				(font
@@ -2493,7 +2493,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm"
+		(property "Footprint" "hdmi-mux16:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_EPV"
 			(at 269.24 228.6 0)
 			(effects
 				(font

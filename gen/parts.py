@@ -15,8 +15,8 @@ PARTS = {
     'LED0805': ('Device:LED_Small', 'LED_SMD:LED_0805_2012Metric', 'D'),
     'LED0603': ('Device:LED_Small', 'LED_SMD:LED_0603_1608Metric', 'D'),
     # semis
-    'TS3DV642': (L + ':TS3DV642', 'Package_DFN_QFN:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm', 'U'),
-    'TDP0604': (L + ':TDP0604', 'Package_DFN_QFN:Texas_RNQ0040A_WQFN-40-1EP_6x4mm_P0.4mm_EP4.7x2.7mm', 'U'),
+    'TS3DV642': (L + ':TS3DV642', 'hdmi-mux16:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_EPV', 'U'),
+    'TDP0604': (L + ':TDP0604', 'hdmi-mux16:Texas_RNQ0040A_WQFN-40-1EP_6x4mm_P0.4mm_EP4.7x2.7mm_EPV', 'U'),
     'TPS2553': (L + ':TPS2553DBV', 'Package_TO_SOT_SMD:SOT-23-6', 'U'),
     'LDL1117': (L + ':LDL1117S33R', 'Package_TO_SOT_SMD:SOT-223-3_TabPin2', 'U'),
     'SRV05': (L + ':SRV05-4', 'Package_TO_SOT_SMD:SOT-23-6', 'D'),
