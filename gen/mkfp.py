@@ -7,12 +7,13 @@ DC-005_C16214    pads renumbered to Connector:Barrel_Jack_Switch: rear contact =
                  +5 V), middle contact = 2 (sleeve), side contact = 3 (switch). Mouth at x=-10.65.
 BH127VS-10P      1.27 mm 2x5 SMD box header (Cortex debug, Connector:Conn_ARM_JTAG_SWD_10).
 TS-1187A         5.1 mm tactile switch; pads 1-2 and 3-4 are joined inside (Switch:SW_MEC_5G).
+SW_DIP_x08       8-way DIP switch (Phase 0), pads match Switch:SW_DIP_x08.
 *_EPV            KiCad WQFN footprints with exposed-pad thermal vias at 0.3 mm drill (JLCPCB standard)
                  and paste windows kept 0.1 mm or more clear of the vias.
 Courtyards of the jack, switch and box header are grown to a rectangle around all pads (the sources
 left pads outside or had none). The HDMI courtyard stays the body outline: its shell legs stick out
 0.6 mm on the sides, where the LEDs between the connectors sit 0.4 mm away from them.
-Sources: ~/research/hdmi-mux16/easyeda{,2}/lib.pretty (run easyeda2kicad to recreate).
+Sources: ~/research/hdmi-mux16/easyeda{,2,3}/lib.pretty (run easyeda2kicad to recreate).
 """
 import os
 import shutil
@@ -35,6 +36,8 @@ FPS = [
      {}, '2x5 1.27 mm SMD box header, Cortex debug (LCSC C42462826)', True),
     ('TS-1187A_C318884', 'easyeda2', 'SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5',
      'SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5', {}, '5.1x5.1 mm SMD tactile switch (LCSC C318884)', True),
+    ('SW_DIP_x08_C7529406', 'easyeda3', 'SW-SMD_16P-L20.2-W6.0-P2.54-LS9.8', 'SW-SMD_16P-L20.2-W6.0-H3.8-P2.54-LS9.8',
+     {}, '8-way SMD DIP switch, 2.54 mm, switch n = pads n / 17-n (LCSC C7529406)', True),
 ]
 
 

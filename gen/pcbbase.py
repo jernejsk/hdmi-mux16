@@ -63,6 +63,20 @@ class Pcb:
         self.sheetfiles = sheetfiles
         self._build()
 
+    @classmethod
+    def load(cls, path):
+        """wrap an existing board file"""
+        self = cls.__new__(cls)
+        self.path = path
+        self.b = pcbnew.LoadBoard(path)
+        self.fps = {fp.GetReference(): fp for fp in self.b.GetFootprints()}
+        for fp in self.fps.values():
+            fp.BuildCourtyardCaches()
+        self.netmap = {str(k): v for k, v in self.b.GetNetsByName().items()}
+        self.comps = {r: dict(ref=r, value=fp.GetValue(), sheet='/%s/' % fp.GetSheetname())
+                      for r, fp in self.fps.items()}
+        return self
+
     def _build(self):
         for name in self.nets:
             ni = pcbnew.NETINFO_ITEM(self.b, name)

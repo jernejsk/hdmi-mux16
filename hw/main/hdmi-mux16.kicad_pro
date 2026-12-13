@@ -24,6 +24,9 @@
         "solder_mask_to_copper_clearance": 0.0,
         "max_error": 0.005
       },
+      "rule_severities": {
+        "starved_thermal": "warning"
+      },
       "track_widths": [
         0.0,
         0.15,
@@ -74,8 +77,8 @@
       {
         "name": "Default",
         "clearance": 0.15,
-        "track_width": 0.2,
-        "via_diameter": 0.6,
+        "track_width": 0.15,
+        "via_diameter": 0.5,
         "via_drill": 0.3,
         "diff_pair_width": 0.15,
         "diff_pair_gap": 0.35,
@@ -93,7 +96,7 @@
         "name": "TMDS",
         "clearance": 0.15,
         "track_width": 0.15,
-        "via_diameter": 0.6,
+        "via_diameter": 0.5,
         "via_drill": 0.3,
         "diff_pair_width": 0.15,
         "diff_pair_gap": 0.35,
@@ -111,7 +114,7 @@
         "name": "USB",
         "clearance": 0.15,
         "track_width": 0.2,
-        "via_diameter": 0.6,
+        "via_diameter": 0.5,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
         "diff_pair_gap": 0.2,
@@ -128,8 +131,8 @@
       {
         "name": "Power",
         "clearance": 0.15,
-        "track_width": 0.3,
-        "via_diameter": 0.6,
+        "track_width": 0.15,
+        "via_diameter": 0.5,
         "via_drill": 0.3,
         "diff_pair_width": 0.15,
         "diff_pair_gap": 0.35,
@@ -146,7 +149,7 @@
       {
         "name": "Supply",
         "clearance": 0.15,
-        "track_width": 0.5,
+        "track_width": 0.2,
         "via_diameter": 0.8,
         "via_drill": 0.4,
         "diff_pair_width": 0.15,

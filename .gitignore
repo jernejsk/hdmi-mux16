@@ -7,3 +7,4 @@ hw/*/fp-info-cache
 hw/*/*.lck
 hw/*/_autosave-*
 fw/build/
+hw/*/*.kicad_pcb.kicad_pro

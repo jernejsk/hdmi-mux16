@@ -215,6 +215,25 @@ class Bundle:
                 s1 = max(s1, st + abs(d))
         return s1
 
+    def fan_to(self, s, centres):
+        """move pair centres to `centres` over one common length (the largest move at 45 degrees),
+        so the gaps between pairs open evenly. P/N of a pair are mitered."""
+        moves = [((cp, cn), c - (cp.o + cn.o) / 2) for (cp, cn), c in zip(self.pairs, centres)]
+        L = max(abs(d) for _, d in moves)
+        s1 = s
+        for pair, d in moves:
+            if abs(d) < 1e-9:
+                continue
+            sgn = 1 if d > 0 else -1
+            t = math.tan(math.atan(abs(d) / L) / 2)
+            ref = max(c.o * sgn for c in pair)
+            for c in pair:
+                st = s + t * (ref - c.o * sgn)
+                c.hold(st)
+                c.bp.append((st + L, c.o + d))
+                s1 = max(s1, st + L)
+        return s1
+
     def skew(self, ks):
         """per pair: length P - N added by the centreline corners ks"""
         out = []

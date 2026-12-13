@@ -1,0 +1,486 @@
+{
+ "C113974": {
+  "footprint": "D_SMB",
+  "jlc_footprint": "SMB_L4.6-W3.6-LS5.3-RD",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.21
+ },
+ "C11702": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C130204": {
+  "footprint": "TSSOP-24_4.4x7.8mm_P0.65mm",
+  "jlc_footprint": "TSSOP-24_L7.8-W4.4-P0.65-LS6.4-BL",
+  "rotation": 270,
+  "offset": [
+   0.0,
+   -0.0033
+  ],
+  "match": "number",
+  "max_pad_error": 0.158
+ },
+ "C132160": {
+  "footprint": "SSOP-20_3.9x8.7mm_P0.635mm",
+  "jlc_footprint": "SSOP-20_L8.6-W3.9-P0.64-LS6.0-BL",
+  "rotation": 270,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.046
+ },
+ "C15195": {
+  "footprint": "C_0402_1005Metric",
+  "jlc_footprint": "C0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.06
+ },
+ "C1525": {
+  "footprint": "C_0402_1005Metric",
+  "jlc_footprint": "C0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.06
+ },
+ "C157482": {
+  "footprint": "WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_EPV",
+  "jlc_footprint": "WFQFN-42_L9.0-W3.5-P0.50-BL-EP",
+  "rotation": 270,
+  "offset": [
+   0.0,
+   -0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.028
+ },
+ "C15850": {
+  "footprint": "C_0805_2012Metric",
+  "jlc_footprint": "C0805",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.05
+ },
+ "C160403": {
+  "footprint": "JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal",
+  "jlc_footprint": "CONN-SMD_SM03B-SRSS-TB-LF-SN-P",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   -0.06
+  ],
+  "match": "number",
+  "max_pad_error": 0.0
+ },
+ "C160404": {
+  "footprint": "JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
+  "jlc_footprint": "CONN-SMD_4P-P1.00_SM04B-SRSS-TB-LF-SN",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   -0.06
+  ],
+  "match": "number",
+  "max_pad_error": 0.0
+ },
+ "C16214": {
+  "footprint": "DC-005_C16214",
+  "jlc_footprint": "DC-IN-TH_DC-005-5.5-2.0",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "geom",
+  "max_pad_error": 0.0
+ },
+ "C165948": {
+  "footprint": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+  "jlc_footprint": "USB-C_SMD-TYPE-C-31-M-12_1",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   -1.575
+  ],
+  "match": "number",
+  "max_pad_error": 0.0
+ },
+ "C17168": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C1779": {
+  "footprint": "C_0805_2012Metric",
+  "jlc_footprint": "C0805",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.05
+ },
+ "C2286": {
+  "footprint": "LED_0603_1608Metric",
+  "jlc_footprint": "LED-SMD_L1.6-W0.8-R-RD",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "K=2",
+  "max_pad_error": 0.037
+ },
+ "C2290": {
+  "footprint": "LED_0603_1608Metric",
+  "jlc_footprint": "LED0603-R-RD_WHITE",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "K=2",
+  "max_pad_error": 0.013
+ },
+ "C2296": {
+  "footprint": "LED_0805_2012Metric",
+  "jlc_footprint": "LED0805-R-RD",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "K=2",
+  "max_pad_error": 0.113
+ },
+ "C2297": {
+  "footprint": "LED_0805_2012Metric",
+  "jlc_footprint": "LED0805-R-RD",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "K=2",
+  "max_pad_error": 0.113
+ },
+ "C25082": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C25092": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C25117": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C25741": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C25744": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C25755": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C25756": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C25767": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C25900": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C25905": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.08
+ },
+ "C2827646": {
+  "footprint": "USON-10_2.5x1.0mm_P0.5mm",
+  "jlc_footprint": "USON-10_L2.5-W1.0-P0.50-BL",
+  "rotation": 270,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.015
+ },
+ "C2827654": {
+  "footprint": "SOT-23-6",
+  "jlc_footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+  "rotation": 270,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.013
+ },
+ "C2841482": {
+  "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+  "jlc_footprint": "SOP-8_L5.0-W4.0-P1.27-LS6.0-BL",
+  "rotation": 270,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.295
+ },
+ "C2858275": {
+  "footprint": "HDMI_A_C2858275",
+  "jlc_footprint": "HDMI-SMD_HDMI-19PIN-043",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.0
+ },
+ "C318884": {
+  "footprint": "TS-1187A_C318884",
+  "jlc_footprint": "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.0
+ },
+ "C3824239": {
+  "footprint": "Texas_RNQ0040A_WQFN-40-1EP_6x4mm_P0.4mm_EP4.7x2.7mm_EPV",
+  "jlc_footprint": "WQFN-40_L6.0-W4.0-P0.40-TL-EP",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.038
+ },
+ "C42462826": {
+  "footprint": "BH127VS-10P_C42462826",
+  "jlc_footprint": "IDC-SMD_10P-P1.27_BH127VS-10P-H49",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.0
+ },
+ "C432212": {
+  "footprint": "LQFP-48_7x7mm_P0.5mm",
+  "jlc_footprint": "LQFP-48_L7.0-W7.0-P0.50-LS9.0-BL",
+  "rotation": 270,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.088
+ },
+ "C435835": {
+  "footprint": "SOT-223-3_TabPin2",
+  "jlc_footprint": "SOT-223-4_L6.5-W3.5-P2.30-LS7.0-BR",
+  "rotation": 180,
+  "offset": [
+   -0.32,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.0
+ },
+ "C45783": {
+  "footprint": "C_0805_2012Metric",
+  "jlc_footprint": "C0805",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.05
+ },
+ "C52923": {
+  "footprint": "C_0402_1005Metric",
+  "jlc_footprint": "C0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.06
+ },
+ "C55266": {
+  "footprint": "SOT-23-6",
+  "jlc_footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+  "rotation": 180,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.213
+ },
+ "C5948": {
+  "footprint": "TSSOP-16_4.4x5mm_P0.65mm",
+  "jlc_footprint": "TSSOP-16_L5.0-W4.4-P0.65-LS6.4-BL",
+  "rotation": 270,
+  "offset": [
+   0.0,
+   -0.0013
+  ],
+  "match": "number",
+  "max_pad_error": 0.01
+ },
+ "C7529406": {
+  "footprint": "SW_DIP_x08_C7529406",
+  "jlc_footprint": "SW-SMD_16P-L20.2-W6.0-P2.54-LS9.8",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.0
+ },
+ "C85364": {
+  "footprint": "SOT-23-6",
+  "jlc_footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+  "rotation": 180,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.213
+ },
+ "C8545": {
+  "footprint": "SOT-23",
+  "jlc_footprint": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+  "rotation": 180,
+  "offset": [
+   0.0208,
+   0.0
+  ],
+  "match": "number",
+  "max_pad_error": 0.083
+ }
+}

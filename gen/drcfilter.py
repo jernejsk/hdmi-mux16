@@ -5,6 +5,7 @@ python3 gen/drcfilter.py <board.kicad_pcb> [types,...]
 """
 import collections
 import json
+import os
 import re
 import subprocess
 import sys
@@ -29,7 +30,19 @@ for v in d['violations']:
     if want and v['type'] not in want:
         continue
     out.append(v)
-print(collections.Counter(v['type'] for v in out))
-for v in out[:60]:
+# TMDS spacing rules (hw/*/*.kicad_dru): KiCad cannot express the pin-field exception, so
+# gen/tmdscheck.py checks them exactly instead
+tm = [v for v in out if 'TMDS to' in v['description']]
+out = [v for v in out if 'TMDS to' not in v['description']]
+print(collections.Counter(v['type'] for v in out), 'TMDS rule hits left to tmdscheck:', len(tm),
+      'unconnected:', len(d.get('unconnected_items', [])))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tmdscheck  # noqa: E402
+hits = tmdscheck.check(pcb)
+print('tmdscheck: %d items closer to TMDS than allowed outside pin fields' % len(hits))
+for h in sorted(hits, key=lambda h: h[4])[:20]:
+    print('  %-14s %-5s %s gap %.3f < %.1f @%.2f,%.2f' % (h[0], h[1], 'locked' if h[2] else 'router', h[4], h[3],
+                                                        h[5], h[6]))
+for v in out[:60]:  # first 60
     print(v['type'], '|', ' || '.join('%s @%.2f,%.2f' % (i['description'][:60], i['pos']['x'], i['pos']['y'])
                                      for i in v['items']))

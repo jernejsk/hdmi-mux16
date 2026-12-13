@@ -3,6 +3,7 @@
 `tm` holds the TMDS copper grown by the TMDS clearance, `ob` other copper (pads, vias, stubs, keep-outs)
 tagged with an owner id so a stub may touch its own pad, `cy` the courtyards of placed parts.
 """
+import fnmatch
 import math
 
 import numpy as np
@@ -10,11 +11,19 @@ import pcbnew
 
 R = 0.1
 TMDS_GAP = 0.5         # spec: TMDS pair to any other copper
+SB_GAP = 1.0           # spec: TMDS pair to DDC / HPD / CEC
+PIN_FIELD = 2.0        # around a TMDS pad of a U, J or D part both rules are waived (gen/tmdscheck.py)
+SIDEBAND = ('*_SCL', '*_SDA', '*HPD*', '*_CEC', '*SCL', '*SDA')
 VIA_D, VIA_W = 0.5, 0.15
+HOLE_PITCH = 0.6             # via drill 0.3 + hole-to-hole 0.25, rounded up to the grid
 
 
 def is_tmds(net):
     return len(net) > 3 and net[-3:-1] in ('CK', 'D0', 'D1', 'D2') and net[-1] in 'PN'
+
+
+def is_sb(net):
+    return any(fnmatch.fnmatchcase(net, p) for p in SIDEBAND)
 
 
 class Grid:
@@ -23,6 +32,8 @@ class Grid:
         self.nx, self.ny = int(round(w / R)) + 1, int(round(h / R)) + 1
         self.tm = np.zeros((self.ny, self.nx), bool)
         self.tc = np.zeros((self.ny, self.nx), bool)      # TMDS copper + plain clearance, never crossed
+        self.ts = np.zeros((self.ny, self.nx), bool)      # TMDS tracks grown by the sideband gap
+        self.pf = np.zeros((self.ny, self.nx), bool)      # pin fields: TMDS rules waived
         self.ob = np.zeros((self.ny, self.nx), np.int32)
         self.cy = np.zeros((self.ny, self.nx), bool)
         self.ids = {}
@@ -51,11 +62,18 @@ class Grid:
         return sl, d2 <= r * r
 
     # ---- marking
-    def mark_tm(self, a, b, r):
+    def mark_tm(self, a, b, r, track=True):
         sl, m = self._caps(a, b, r + TMDS_GAP)
         self.tm[sl] |= m
         sl, m = self._caps(a, b, r + CLR)
         self.tc[sl] |= m
+        if track:                                   # the rules measure from TMDS tracks only
+            sl, m = self._caps(a, b, r + SB_GAP + 0.75 * R)
+            self.ts[sl] |= m
+
+    def mark_pf(self, c):
+        sl, m = self._caps(c, c, PIN_FIELD - R)
+        self.pf[sl] |= m
 
     def mark_rect(self, x0, y0, x1, y1, owner):
         self.ob[self._win(x0, y0, x1, y1)] = owner
@@ -82,9 +100,11 @@ class Grid:
             return False                                           # outside the board
         return not (self.ob[sl].any() or self.cy[sl].any() or (tm and self.tm[sl].any()))
 
-    def caps_free(self, a, b, r, allow=(), tm=True):
+    def caps_free(self, a, b, r, allow=(), tm=True, sb=False):
+        """tm=False waives the TMDS gap, but only inside a pin field; sb adds the sideband gap"""
         sl, m = self._caps(a, b, r)
-        if (self.tc[sl] & m).any() or (tm and (self.tm[sl] & m).any()):
+        tmm = self.tm[sl] if tm else self.tm[sl] & ~self.pf[sl]
+        if (self.tc[sl] & m).any() or (tmm & m).any() or (sb and (self.ts[sl] & ~self.pf[sl] & m).any()):
             return False
         v = self.ob[sl][m]
         return bool(np.isin(v, (0,) + tuple(allow)).all())
@@ -169,8 +189,9 @@ def net_owner(g, net, ref=None, num=None):
     return g.oid(('net', net)) if net and not net.startswith('unconnected') else g.oid(('pad', ref, num))
 
 
-def init_grid(pcb, w, h, border=0.3):
-    """grid with every footprint, pad, track and via currently on the board"""
+def init_grid(pcb, w, h, border=0.3, all_layers=False):
+    """grid with every footprint, pad, track and via currently on the board; all_layers also marks
+    tracks off F.Cu (for placing vias)"""
     g = Grid(w, h)
     g.mark_border(w, h, border)
     for ref, fp in pcb.fps.items():
@@ -184,6 +205,8 @@ def init_grid(pcb, w, h, border=0.3):
             if is_tmds(net):
                 g.tm[g._win(r[0] - TMDS_GAP, r[1] - TMDS_GAP, r[2] + TMDS_GAP, r[3] + TMDS_GAP)] = True
                 g.tc[g._win(r[0] - CLR, r[1] - CLR, r[2] + CLR, r[3] + CLR)] = True
+                if ref[0] in 'UJD':
+                    g.mark_pf(((r[0] + r[2]) / 2, (r[1] + r[3]) / 2))
             else:
                 g.mark_rect(r[0] - CLR, r[1] - CLR, r[2] + CLR, r[3] + CLR, net_owner(g, net, ref, p.GetNumber()))
     for t in pcb.b.GetTracks():
@@ -192,14 +215,14 @@ def init_grid(pcb, w, h, border=0.3):
             c = (pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y))
             r = pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu)) / 2
             if is_tmds(net):
-                g.mark_tm(c, c, r)
+                g.mark_tm(c, c, r, track=False)
             else:
                 g.mark_caps(c, c, r + CLR, net_owner(g, net))
             continue
         a = (pcbnew.ToMM(t.GetStart().x), pcbnew.ToMM(t.GetStart().y))
         b = (pcbnew.ToMM(t.GetEnd().x), pcbnew.ToMM(t.GetEnd().y))
         r = pcbnew.ToMM(t.GetWidth()) / 2
-        if t.GetLayer() != pcbnew.F_Cu:
+        if t.GetLayer() != pcbnew.F_Cu and not all_layers:
             continue                                          # inner/bottom copper: vias check holes only
         if is_tmds(net):
             g.mark_tm(a, b, r)
@@ -299,15 +322,16 @@ def _fan_ok(g, paths, width, skip, wide):
     for i, (n, net, pts) in enumerate(paths):
         w = 0.3 if n in wide else width
         own = net_owner(g, net)
+        sb = is_sb(net)
         V = pts[-1]
-        if not g.caps_free(V, V, VIA_D / 2, allow=(own,)):
+        if not g.caps_free(V, V, VIA_D / 2, allow=(own,), tm=False, sb=sb):
             return 'via %s' % n
         segs, segs_tm = _split(pts, skip)
         for a, b in segs:
-            if not g.caps_free(a, b, w / 2, allow=(own,), tm=False):
+            if not g.caps_free(a, b, w / 2, allow=(own,), tm=False, sb=sb):
                 return 'stub ob %s' % n
         for a, b in segs_tm:
-            if not g.caps_free(a, b, w / 2, allow=(own,)):
+            if not g.caps_free(a, b, w / 2, allow=(own,), sb=sb):
                 return 'stub tm %s' % n
         for j, (n2, net2, pts2) in enumerate(paths):
             if j == i or net2 == net:
@@ -355,21 +379,27 @@ def pad_end(pcb, ref, num):
     return p, (px + d[0] * half, py + d[1] * half), d
 
 
-def maze(pcb, g, ref, num, reserve=(), win=4.5, w=0.15, skip=0.8, turn=0.6, emit=True, open_=0.0, to=None):
+def maze(pcb, g, ref, num, reserve=(), win=4.5, w=0.15, skip=0.8, turn=0.6, emit=True, open_=0.0, to=None,
+         no_cy=False, vias=()):
     """Grid-routed escape of one pad: shortest 8-direction path with a turn penalty from the pad end
-    to the nearest via site, or to pad `to` = (ref, num) (then no via). reserve: rects kept free."""
+    to the nearest via site, or to pad `to` = (ref, num) (then no via). reserve: rects kept free.
+    no_cy: no via inside another footprint's courtyard. vias: same-net via centres to keep the hole
+    spacing from."""
     import heapq
     p, E, d = pad_end(pcb, ref, num)
     net = p.GetNetname()
     own = net_owner(g, net, ref, num)
     if to:
         q, T, dt = pad_end(pcb, *to)
-        bx0, by0, bx1, by1 = min(E[0], T[0]), min(E[1], T[1]), max(E[0], T[0]), max(E[1], T[1])
-        sl = g._win(bx0 - 2, by0 - 2, bx1 + 2, by1 + 2)
+        box = (min(E[0], T[0]) - 2, min(E[1], T[1]) - 2, max(E[0], T[0]) + 2, max(E[1], T[1]) + 2)
     else:
-        sl = g._win(E[0] - win, E[1] - win, E[0] + win, E[1] + win)
+        box = (E[0] - win, E[1] - win, E[0] + win, E[1] + win)
+    m = 1.0                    # obstacles this far outside the search box still count
+    sl = g._win(box[0] - m, box[1] - m, box[2] + m, box[3] + m)
     oy, ox = sl[0].start, sl[1].start
     tm = g.tm[sl].copy()
+    pf = g.pf[sl]
+    ts = g.ts[sl] if is_sb(net) else np.zeros_like(tm)
     ob = g.ob[sl]
     other = (ob != 0) & (ob != own)
     for r in reserve:
@@ -382,7 +412,9 @@ def maze(pcb, g, ref, num, reserve=(), win=4.5, w=0.15, skip=0.8, turn=0.6, emit
     if to:
         near |= (xs - T[0]) ** 2 + (ys - T[1]) ** 2 <= skip * skip
     rt = int(math.ceil(w / 2 / R))
-    blk = _dilate(other, rt) | (_dilate(tm, rt) & ~near) | _dilate(g.tc[sl], rt)
+    inside = (xs >= box[0] - 1e-6) & (xs <= box[2] + 1e-6) & (ys >= box[1] - 1e-6) & (ys <= box[3] + 1e-6)
+    blk = _dilate(other, rt) | (_dilate(tm, rt) & ~(near & pf)) | (_dilate(ts, rt) & ~pf) | \
+        _dilate(g.tc[sl], rt) | ~inside
     pr = pad_rect(p, 0.1)
     padm = (xs >= pr[0]) & (xs <= pr[2]) & (ys >= pr[1]) & (ys <= pr[3])
     rv = int(math.ceil(VIA_D / 2 / R))
@@ -392,8 +424,15 @@ def maze(pcb, g, ref, num, reserve=(), win=4.5, w=0.15, skip=0.8, turn=0.6, emit
         tj, ti = int(round(T[1] / R)) - oy, int(round(T[0] / R)) - ox
         viaok[tj, ti] = True
     else:
-        viaok = ~(_dilate(other, ro) | _dilate(tm, ro) | _dilate(padm, rv)) & \
+        viaok = ~(_dilate(other, ro) | (_dilate(tm, ro) & ~pf) | _dilate(g.tc[sl], rv) | (_dilate(ts, ro) & ~pf) |
+                  _dilate(padm, rv)) & \
             ((xs - E[0]) ** 2 + (ys - E[1]) ** 2 >= 0.6 ** 2)
+        if no_cy:
+            b = pcb.bbox(ref)
+            mine = (xs >= b[0]) & (xs <= b[2]) & (ys >= b[1]) & (ys <= b[3])
+            viaok &= ~(_dilate(g.cy[sl], rv) & ~mine)
+        for vx, vy in vias:
+            viaok &= (xs - vx) ** 2 + (ys - vy) ** 2 >= HOLE_PITCH ** 2
     si, sj = int(round(E[0] / R)) - ox, int(round(E[1] / R)) - oy
     start = (sj, si, DIRS.index((int(d[0]), int(d[1]))))
     dist = {start: 0.0}

@@ -109,7 +109,7 @@ def tree_sheet(side):
         t.add('C0402', '1u', '+3V3', 'GND')
 
 
-def core_sheet():
+def core_sheet(straps=()):
     s = d.sheet('Core', 'core.kicad_sch', 'L4 final mux, TDP0604 redriver, output demux, HPD kill', paper='A2')
     s.text('L4: port B = left half (SEL_F high), port A = right half. TDP0604 in I2C mode (MODE floating, '
            '7-bit address 0x5C); firmware sets LANE_SWAP (0x0A bit 7), linear mode and EQ. Inputs are wired '
@@ -117,7 +117,7 @@ def core_sheet():
            'and the TDP0604 (layout only, nets unchanged).', (25.4, 20.32))
     c.ts3dv642(s, (71.12, 106.68), 'MUX', 'M3R', 'M3L', 'MUX_EN', 'SEL_F')
     c.tdp0604(s, (215.9, 106.68), 'MUX', 'RD', 'TDP_EN', 'RD_HPDIN', 'MUX_HPD', 'I2C1_SCL', 'I2C1_SDA',
-              'RD_LVSCL', 'RD_LVSDA', straps={'17': 'RD_MODE'})
+              'RD_LVSCL', 'RD_LVSDA', straps=dict({'17': 'RD_MODE'}, **{p: n for p, n in straps}))
     c.ts3dv642(s, (360.68, 106.68), 'RD', 'OUTA', 'OUTB', 'DMX_EN', 'SEL_OUT',
                sb={'com': {'SCL': 'MUX_SCL', 'SDA': 'MUX_SDA', 'CEC': 'MUX_CEC', 'HPD': 'DMX_HPD'}})
     # HPD kill: one FET holds HPD_IN low -> HPD low to every DUT + TDP0604 power-down (terminations off)
@@ -143,6 +143,9 @@ def core_sheet():
     for k in range(2):
         t.add('C0402', '100n', '+3V3', 'GND')            # L4, demux
     t.add('C0402', '1u', '+3V3', 'GND')
+    for p, net in straps:                                # Phase 0: every strap pin up/down
+        t.add('R0402', '1k', '+3V3', net, dnp=True)
+        t.add('R0402', '1k', net, 'GND', dnp=True)
     for net in ('MUX_EN', 'SEL_F', 'HPD_KILL'):
         c.part(s, 'TP', 'TP', (330.2 + 25.4 * ('MUX_EN', 'SEL_F', 'HPD_KILL').index(net), 228.6), {'1': net},
                hide_value=True)
@@ -270,7 +273,7 @@ def usb_sheet():
         c.part(s, 'TP', 'TP', (304.8 + k * 25.4, 165.1), {'1': net}, hide_value=True)
 
 
-def power_sheet():
+def power_sheet(holes=10, fids=5):
     s = d.sheet('Power', 'power.kicad_sch', '5 V barrel jack input, 3.3 V LDO', paper='A3')
     s.text('5V_IN (jack, centre +) -> AO4407A reverse-polarity P-FET -> +5V (5V_SYS). SMBJ5.0A after the FET '
            'so a reversed supply is blocked, not clamped.', (25.4, 20.32))
@@ -292,25 +295,28 @@ def power_sheet():
     t.add('LED0603', 'red', 'PWR_LED_A', 'GND')
     for k, net in enumerate(('5V_IN', '+5V', '+3V3', 'GND', 'GND')):
         c.part(s, 'TP', 'TP', (40.64 + k * 25.4, 190.5), {'1': net}, hide_value=True)
-    for k in range(6):
+    for k in range(holes):
         c.part(s, 'HOLE', 'M3', (40.64 + k * 25.4, 228.6), {'1': 'GND'}, hide_value=True)
     for k, net in enumerate(('GND', '+5V')):
         c.flag(s, (304.8 + k * 25.4, 190.5), net)
-    for k in range(5):
+    for k in range(fids):
         c.part(s, 'FID', 'FID', (205.74 + k * 20.32, 228.6), {}, hide_value=True)
 
 
-power_sheet()
-usb_sheet()
-mcu_sheet()
-input_sheet('L')
-tree_sheet('L')
-core_sheet()
-output_sheet()
-tree_sheet('R')
-input_sheet('R')
+def build():
+    power_sheet()
+    usb_sheet()
+    mcu_sheet()
+    input_sheet('L')
+    tree_sheet('L')
+    core_sheet()
+    output_sheet()
+    tree_sheet('R')
+    input_sheet('R')
+
 
 if __name__ == '__main__':
+    build()
     os.makedirs(HW, exist_ok=True)
     g = d.write(HW, 'HDMI-MUX16 16:2 HDMI 2.0 switch')
     write_project(HW, 'hdmi-mux16')

@@ -7,15 +7,19 @@ MUX_GROUPS = (['4', '3', '2', '1'], ['14', '15', '16', '17'], ['21', '20', '19',
 CONN_SB = ['13', '15', '16', '17', '18', '19']          # receptacle pins next to the TMDS pins, TMDS side first
 
 
+RAIL = 93.0        # bench rails: across-column hole spacing of the UART hub (100 mm wide, holes 3.5 mm in)
+
+
 def holes(pcb, W, H):
     m = 3.5
     pos = [(m, m), (W - m, m), (m, H - m), (W - m, H - m), (W / 2, m), (W / 2, H - m)]
+    pos += [(W / 2 + sx * RAIL / 2, y) for y in (m, H - m) for sx in (-1, 1)]
     for k, (x, y) in enumerate(pos):
         pcb.put('H%d' % (k + 1), x, y, 0)
 
 
 def fiducials(pcb, W, H):
-    for k, (x, y) in enumerate([(9.5, 3.5), (W - 13.0, 3.5), (9.5, H - 3.5)]):
+    for k, (x, y) in enumerate([(9.5, 3.5), (W - 9.5, 3.5), (9.5, H - 3.5)]):
         pcb.put('FID%d' % (k + 1), x, y, 0)
 
 
@@ -36,7 +40,7 @@ def direct(pcb, g, report):
     return done
 
 
-def escapes(pcb, g, report, direct_=False):
+def escapes(pcb, g, report, direct_=False, tdp_groups=(['1', '6', '7'], ['28', '25', '24', '22', '21'])):
     """vias for the sideband pins of every TMDS device and receptacle"""
     skip = direct(pcb, g, report) if direct_ else set()
     muxes = [r for r, c in pcb.comps.items() if c['value'] == 'TS3DV642']
@@ -50,12 +54,12 @@ def escapes(pcb, g, report, direct_=False):
             except RuntimeError as e:
                 report.append(str(e))
     tdp = pcb.ref('MUX_HPD', '11')
-    for p in ('20', '14', '11', '17'):                    # bottom row, between the input pairs
+    for p in ('20',):                                    # bottom row corner; 11/14/17 escape in route_l4_tdp
         try:
             maze(pcb, g, tdp, p, skip=6.0 if p == '14' else 1.8, win=7.0)
         except RuntimeError as e:
             report.append(str(e))
-    for grp in (['1', '6', '7'], ['28', '25', '24', '22', '21']):
+    for grp in tdp_groups:
         try:
             escape_group(pcb, g, tdp, grp)
         except RuntimeError as e:
@@ -193,7 +197,8 @@ def place_core(pl):
              caps[6]: (tx + 6.8, ty), caps[7]: (l4x - 6.0, l4y - 2.5), caps[8]: (dx - 6.0, dy + 2.0),
              caps[9]: (l4x + 6.0, l4y - 2.5)}
     for ref, (x, y) in spots.items():
-        pl.place(ref, x, y, rots=(90, 0), radius=6)
+        # 0402 pad 1 (+3V3) faces the TDP0604 when there is room: rotation 180 left of it, 0 right
+        pl.place(ref, x, y, rots=(180, 90) if x < tx else (0, 90), radius=6)
     q3 = comp_on(pcb, 'HPD_KILL', '1', '2N7002')
     q4 = comp_on(pcb, 'RD_LVSCL', '2')
     q5 = comp_on(pcb, 'RD_LVSDA', '2')
@@ -209,8 +214,8 @@ def place_core(pl):
         pl.place(ref, x, y, rots=rots, radius=6)
     fids = [r for r in pcb.comps if r.startswith('FID')]
     fl = sorted(fids, key=lambda r: int(r[3:]))[3:]
-    pl.place(fl[0], tx - 5.5, ty - 4.0, radius=9)
-    pl.place(fl[1], tx + 5.5, ty + 4.0, radius=9)
+    for f, (x, y) in zip(fl, ((tx - 5.5, ty - 4.0), (tx + 5.5, ty + 4.0))):
+        pl.place(f, x, y, radius=9)
     tps = [r for r in c if r.startswith('TP')]
     for k, ref in enumerate(tps):
         pl.place(ref, l4x - 9.0, l4y + 3.0 + 2.2 * k, radius=6)
@@ -231,11 +236,15 @@ def place_outputs_sb(pl):
             for r, p in pcb.refs_on(net):
                 if r[0] in 'RC' and r not in pl.placed:
                     pl.place(r, x0, y0, rots=(0, 90), radius=6)
-        for r, p in pcb.refs_on('+5V'):
-            if r[0] == 'C' and r not in pl.placed and pcb.comps[r]['sheet'] == '/Outputs/':
-                if any(pcb.net_of(r, q) == '+5V' for q in '12') and \
-                        abs(int(r[1:]) - int([c for c, _ in pcb.refs_on('5V_OUT%s' % port) if c[0] == 'C'][0][1:])) < 3:
-                    pl.place(r, tx - 2.5, ty, rots=(0, 90), radius=6)
+        # the port's 1u input cap follows its ILIM resistor in the schematic table; pad 1 (+5V) up,
+        # facing IN (pin 1), pad 2 facing GND (pin 2)
+        ilim = int([r for r, _ in pcb.refs_on('OUT%s_ILIM' % port) if r[0] == 'R'][0][1:])
+        c5 = [r for r, _ in pcb.refs_on('+5V') if r[0] == 'C' and r not in pl.placed and
+              pcb.comps[r]['sheet'] == '/Outputs/' and pcb.net_of(r, '1') == '+5V']
+        if c5:
+            (x1, y1), (_, y2) = pcb.pad(tps, '1'), pcb.pad(tps, '2')
+            pl.place(min(c5, key=lambda r: abs(int(r[1:]) - ilim)), x1 - 1.75, (y1 + y2) / 2,
+                     rots=(270, 180), radius=6)
         for net in ('OUT%s_HPD' % port, 'OUT%s_CEC' % port, 'OUT%s_SCL' % port, 'OUT%s_SDA' % port):
             for r, p in pcb.refs_on(net):
                 if r[0] == 'R' and r not in pl.placed:
@@ -259,9 +268,10 @@ def place_control(pl, W, H):
     pcb = pl.pcb
     box = (13.0, 96.0, W - 13.0, H)
     miss = []
+    dx = W / 2 - 62.0          # coordinates below are laid out around x = 62
 
     def at(ref, x, y, rots=(0, 90), radius=6):
-        if not pl.place(ref, x, y, rots=rots, radius=radius, box=box, must=False):
+        if not pl.place(ref, x + dx, y, rots=rots, radius=radius, box=box, must=False):
             miss.append(ref)
 
     def near(ref, ic, pin, out=2.5, rots=(0, 90), radius=6):
@@ -280,14 +290,18 @@ def place_control(pl, W, H):
     usb = on('VBUS', 'A4')
     edge = ((on('5V_IN', '1', '5V 5.5/2.1'), 27.0, H - 10.65, 90), (usb, 36.5, H - 3.4, 0),
             (sw['BTN_NEXT'], 46.0, H - 4.2, 0), (sw['BTN_OUT'], 54.0, H - 4.2, 0),
-            (on('SWDIO', '2', 'SWD'), 72.5, H - 4.6, 0), (sw['NRST'], 83.5, H - 4.2, 0),
+            (on('SWDIO', '2', 'SWD'), 72.5, H - 4.6, 180), (sw['NRST'], 83.5, H - 4.2, 0),
             (on('SWDIO', '3', 'SWD-SH'), 91.5, H - 3.4, 0))
     for ref, x, y, rot in edge:
-        pl.fixed(ref, x, y, rot)
-    # status LEDs above the buttons: power, status, OUT-A, OUT-B
+        pl.fixed(ref, x + dx, y, rot)
+    # silkscreen spots kept free: "USB" above the USB-C, "SWD" and the pin-1 mark above the debug header
+    for x0, x1 in ((33.0, 40.0), (67.0, 71.8), (74.2, 75.9)):
+        pl.g.mark_cy(x0 + dx, H - 11.2, x1 + dx, H - 8.3)
+    pl.g.mark_cy(21.0 + dx, H - 17.5, 29.5 + dx, H - 15.0)                      # "5V DC" above the jack
+    # status LEDs above the debug header: power, status, OUT-A, OUT-B
     leds = [on('PWR_LED_A', '2')] + [on(n, '2') for n in ('LED_STATUS_A', 'LED_OUTA_A', 'LED_OUTB_A')]
     for k, ref in enumerate(leds):
-        at(ref, 44.5 + 3.4 * k, H - 9.6, rots=(90,), radius=1.5)
+        at(ref, 68.0 + 3.4 * k, H - 12.7, rots=(90,), radius=1.5)
     for ref in leds:
         res = [r for r, p in pcb.refs_on(other(ref)[0]) if r.startswith('R')][0]
         near(res, ref, '2', out=2.2, rots=(90,), radius=3)
@@ -349,7 +363,7 @@ def place_all(pcb, W, H, cy, r180, right_net):
     side_caps = by_sheet(pcb, '/Inputs left/', '100n')
     for c, ic in zip(side_caps, side[:3]):
         x, y = pcb.pos(ic)
-        pl.place(c, x - 4.0, y, rots=(90, 0), radius=6)
+        pl.place(c, x + 4.5, y, rots=(90, 0), radius=6)
         left.append(c)
     expl.update(zip(side_caps, by_sheet(pcb, '/Inputs right/', '100n')))
     fail += mirror_right(pl, left, expl, r180, right_net)
