@@ -9,8 +9,8 @@ Source of truth: `gen/main_sch.py` (MCU sheet). MCU: STM32G071CBT6 (LQFP-48), 3.
 | 1 | PC13 | EXP_INT_R | in | INT# of the right TCA9535 (0x21), open drain, active low | 10k pull-up |
 | 2 | PC14 | BTN_NEXT | in | Button NEXT (SW1) to GND, active low | 10k pull-up |
 | 3 | PC15 | BTN_OUT | in | Button OUT (SW2) to GND, active low | 10k pull-up |
-| 8 | PF0 | OUT_HPD_A | in | OUT-A sink HPD through 100k/150k divider (5 V → 3 V) | 150k pull-down |
-| 9 | PF1 | OUT_HPD_B | in | OUT-B sink HPD, same divider | 150k pull-down |
+| 8 | PF0 | OUT_HPD_A | in | OUT-A sink HPD through 5k1/15k divider (5 V → 3.73 V) | 15k pull-down |
+| 9 | PF1 | OUT_HPD_B | in | OUT-B sink HPD, same divider | 15k pull-down |
 | 10 | PF2 | NRST | — | Reset: SW3, SWD headers, FT231XS CBUS0 through Q2 | 10k pull-up, 100n |
 | 11 | PA0 | SEL_L0 | out | Left tree level 1 (M1L0..3 SEL) | 10k pull-up |
 | 12 | PA1 | SEL_L1 | out | Left tree level 2 (M2L0..1 SEL) | 10k pull-up |
@@ -19,7 +19,7 @@ Source of truth: `gen/main_sch.py` (MCU sheet). MCU: STM32G071CBT6 (LQFP-48), 3.
 | 15 | PA4 | SEL_R1 | out | Right tree level 2 | 10k pull-down |
 | 16 | PA5 | SEL_R2 | out | Right tree level 3 | 10k pull-down |
 | 17 | PA6 | SEL_F | out | L4 final mux: high = left half (IN 0-7), low = right half | 10k pull-up |
-| 18 | PA7 | MUX_EN | out | EN of all 15 tree/L4 TS3DV642, high = enabled | 10k pull-down (tree isolated) |
+| 18 | PA7 | MUX_EN | out | EN of all 15 tree/L4 TS3DV642, high = enabled | 1k pull-down (tree isolated) |
 | 19 | PB0 | DMX_EN | out | EN of the output demux, high = enabled | 10k pull-up |
 | 20 | PB1 | HPD_KILL | out | High = Q3 pulls the HPD seen by the source low | 10k pull-up (killed) |
 | 21 | PB2 | TDP_EN | out | TDP0604 EN, low = reset / power down | 10k pull-down |
@@ -68,12 +68,25 @@ Logical inputs: IN 0-7 on the left edge top to bottom, IN 8-15 on the right edge
 The halves are 180° copies, so the left half selects its upper input with SEL high and the right half
 with SEL low. The other half's select lines are don't care; keep them static to avoid glitches.
 
-Switch sequence (any change of input or output):
+## Start-up, switching and loss of source power
 
-1. `HPD_KILL` = 1 (source sees the sink unplugged), wait 100 ms.
-2. Set SEL_L*/SEL_R*/SEL_F and SEL_OUT, keep MUX_EN = 1 and DMX_EN = 1.
-3. Re-initialise the TDP0604 if the output changed (EQ for the new path), then `TDP_EN` = 1.
-4. Follow the sink HPD: `HPD_KILL` = 0 only when OUT_HPD of the selected output is high.
+1. Set MUX_EN and DMX_EN low and assert HPD_KILL. Keep the tree disconnected
+   for at least 100 ms before reconnecting. Set all select bits while isolated.
+2. Raise TDP_EN before accessing U16. Wait for I2C readiness with a bounded timeout.
+   With PD_EN asserted, set LANE_SWAP (0x0A bit 7), linear mode, path EQ and
+   LV snooping. Keep DDCBUF_EN (0x10 bit 0) clear. Verify configuration and
+   clear PD_EN (0x09 bit 0) last. Repeat after any reset of U16.
+3. Check the selected OUT_HPD with DMX_EN low so the kill FET cannot load the sink.
+   Require a fresh positive input +5 V reading and valid sink HPD. Release HPD_KILL,
+   enable DMX_EN, wait 1 ms, then recheck both inputs before raising MUX_EN.
+   Allow another 1 ms for the tree to settle. The source sees HPD upon connection.
+4. On loss of source power, clear MUX_EN first, within 10 ms. Disable DMX_EN
+   and assert HPD_KILL. Use the same disconnected state on failed configuration,
+   stale sense data, sink loss or an explicit disconnect. Keep monitoring both
+   senses while disconnected. Never let a manual HPD command bypass the power check.
+
+HPD_KILL alone leaves DDC and CEC connected. A firmware stall with MUX_EN high
+can still expose an unpowered DUT until reset. See the [design limits](design-note.md#isolation-and-hpd).
 
 ## 74HC595 LED chain
 

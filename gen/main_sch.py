@@ -129,7 +129,7 @@ def core_sheet(straps=()):
     c.part(s, 'NFET', '2N7002', (213.36, 190.5), {'1': '+3V3', '2': 'RD_LVSDA', '3': 'MUX_SDA'},
            fields={'Function': 'DDC snoop SDA'})
     t = c.table(s, 40.64, 226.06, rows=7, colw=55.88)
-    t.add('R0402', '1k', 'DMX_HPD', 'RD_HPDIN')
+    t.add('R0402', '10k', 'DMX_HPD', 'RD_HPDIN')
     t.add('R0402', '220k', 'MUX_HPD', 'GND')
     t.add('R0402', '20k', 'RD_MODE', 'GND', dnp=True)
     t.add('R0402', '10k', '+3V3', 'RD_LVSCL', dnp=True)
@@ -169,8 +169,8 @@ def output_sheet():
         t.add('R0402', '100k', p + '_ILIM', 'GND')
         t.add('C0402', '1u', '+5V', 'GND')
         t.add('C0805', '10u', v5, 'GND')
-        t.add('R0402', '100k', p + '_HPD', 'OUT_HPD_' + o)
-        t.add('R0402', '150k', 'OUT_HPD_' + o, 'GND')
+        t.add('R0402', '5k1', p + '_HPD', 'OUT_HPD_' + o)
+        t.add('R0402', '15k', 'OUT_HPD_' + o, 'GND')
         t.add('C0402', '100n', v5, 'GND')
         t.add('R0402', '10k', v5, p + '_SCL', dnp=True)
         t.add('R0402', '10k', v5, p + '_SDA', dnp=True)
@@ -197,7 +197,7 @@ def mcu_sheet():
                 'OUT5V_FLT_A', 'OUT5V_FLT_B', 'EXP_INT_L', 'EXP_INT_R', 'LED_OE', 'BTN_NEXT', 'BTN_OUT', 'NRST'):
         t.add('R0402', '10k', '+3V3', net)
     for net in ('SEL_R0', 'SEL_R1', 'SEL_R2', 'SEL_OUT', 'MUX_EN', 'TDP_EN'):
-        t.add('R0402', '10k', net, 'GND')
+        t.add('R0402', '1k' if net == 'MUX_EN' else '10k', net, 'GND')
     t.add('R0402', '10k', '+3V3', 'MUX_EN', dnp=True)
     t.add('R0402', '4k7', '+3V3', 'I2C1_SCL')
     t.add('R0402', '4k7', '+3V3', 'I2C1_SDA')

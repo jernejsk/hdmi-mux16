@@ -18,8 +18,8 @@ want = set(sys.argv[2].split(',')) if len(sys.argv) > 2 else None
 b = pcbnew.LoadBoard(pcb)
 unplaced = {f.GetReference() for f in b.GetFootprints() if f.GetPosition().x == 0 and f.GetPosition().y == 0}
 with tempfile.NamedTemporaryFile(suffix='.json') as t:
-    subprocess.run(['kicad-cli', 'pcb', 'drc', '--severity-error', '--format', 'json', '-o', t.name, pcb],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(['kicad-cli', 'pcb', 'drc', '--schematic-parity', '--severity-error', '--format', 'json', '-o', t.name, pcb],
+                   check=True, stdout=subprocess.DEVNULL)
     d = json.load(open(t.name))
 ref_re = re.compile(r'(?: of |Footprint )([A-Z#]+\d+)')
 out = []
@@ -35,7 +35,7 @@ for v in d['violations']:
 tm = [v for v in out if 'TMDS to' in v['description']]
 out = [v for v in out if 'TMDS to' not in v['description']]
 print(collections.Counter(v['type'] for v in out), 'TMDS rule hits left to tmdscheck:', len(tm),
-      'unconnected:', len(d.get('unconnected_items', [])))
+      'unconnected:', len(d['unconnected_items']))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tmdscheck  # noqa: E402
 hits = tmdscheck.check(pcb)
@@ -46,3 +46,9 @@ for h in sorted(hits, key=lambda h: h[4])[:20]:
 for v in out[:60]:  # first 60
     print(v['type'], '|', ' || '.join('%s @%.2f,%.2f' % (i['description'][:60], i['pos']['x'], i['pos']['y'])
                                      for i in v['items']))
+parity = d['schematic_parity']
+for issue in parity[:20]:
+    print('schematic parity:', issue['description'])
+if unplaced:
+    print('unplaced:', sorted(unplaced))
+sys.exit(int(bool(out or hits or d['unconnected_items'] or parity or unplaced)))

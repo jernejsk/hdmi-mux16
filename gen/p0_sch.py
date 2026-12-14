@@ -90,7 +90,7 @@ def control_sheet():
            fields={'Function': ', '.join('%d %s' % (k + 1, lbl) for k, (_, _, lbl) in enumerate(DIP))})
     t = c.table(s, 139.7, 45.72, rows=12, colw=55.88)
     for net, pull, _ in DIP:
-        t.add('R0402', '10k', pull, net) if pull == '+3V3' else t.add('R0402', '10k', net, pull)
+        t.add('R0402', '10k', pull, net) if pull == '+3V3' else t.add('R0402', '1k' if net == 'MUX_EN' else '10k', net, pull)
     # path select straps: fitted value sets the path, the DNP one is the alternative
     for net, up in (('SEL_L1', False), ('SEL_L2', True), ('SEL_F', True)):
         t.add('R0402', '10k', '+3V3', net, dnp=not up)

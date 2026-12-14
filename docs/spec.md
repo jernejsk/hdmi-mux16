@@ -57,7 +57,7 @@ Every input passes through exactly four passive 2:1 muxes, one redriver and one 
 - **Insertion loss budget:** about 1.6 dB at 3 GHz per device (datasheet, TS3DV642-Q1 figures), so 4 levels ≈ 6.4 dB before PCB traces. This is why the redriver exists and why trace length per level must be minimised.
 - **Select lines:** each half gets its own 3 select lines (SEL\_L0..2, SEL\_R0..2): all L1 devices in a half share bit 0, L2 bit 1, L3 bit 2. The final device uses SEL\_F. Separate lines per half let firmware correct for the right half being a 180°-rotated copy (physical position k = logical input 7 − k, which is the bitwise inverse of k for 3 bits).
 - **Device select pins:** the TS3DV642 has separate select inputs for the high-speed and sideband channels (see datasheet SEL1/SEL2 truth table). Tie them so TMDS and sideband always switch together. Designer must confirm the truth table and the power-down (enable) pin polarity from the current datasheet.
-- **Enable:** route the power-down/enable pins of all 15 tree devices to one net (MUX\_EN) and the demux enable to DMX\_EN, both driven by the MCU with a pull resistor to the enabled state (the safe-off state is produced by HPD\_KILL and the redriver, not by the mux enables).
+- **Enable:** MUX_EN defaults low (1 kΩ to ground), DMX_EN high. Disable both before switching.
 - **Unused channels:** none expected. If a device has a spare channel, terminate per datasheet.
 
 ### Redriver
@@ -108,7 +108,7 @@ The sideband rules exist to keep EDID live from the real sink and to make sure a
 | 13 | CEC | From demux CEC; optional 27 kΩ pull-up to 3.3 V DNP footprint |
 | 15, 16 | SCL, SDA | From demux DDC. **No board pull-ups by default:** the DUT's own 1.5–2 kΩ source pull-ups pass through the mux and the sink has its own 47 kΩ. DNP 10 kΩ footprints to 5V\_OUTx, only if Phase 0 shows slow rise times |
 | 18 | +5 V to sink | From 5V\_SYS through a per-output current-limited load switch with reverse-current blocking and an enable pin driven by the MCU (OUT5V\_EN\_x, pulled on). Must supply ≥ 55 mA at 4.8–5.3 V |
-| 19 | HPD | From demux HPD; also to an MCU input through a divider (100 kΩ / 150 kΩ) for OUT\_HPD\_A / OUT\_HPD\_B sensing |
+| 19 | HPD | From demux HPD; also to an MCU input through a divider (5.1 kΩ / 15 kΩ) for OUT\_HPD\_A / OUT\_HPD\_B sensing |
 
 ### Rules
 
@@ -116,7 +116,7 @@ The sideband rules exist to keep EDID live from the real sink and to make sure a
 2. No DDC pull-ups to any board rail on the input side of the mux tree; none on the output side either unless Phase 0 requires the 10 kΩ DNP option (two parallel 2 kΩ pull-ups would exceed the current an EDID EEPROM is specified to sink).
 3. TMDS isolation: the TDP0604 sits between every DUT and every sink. A DUT only ever sees the TDP0604 input terminations, which are off whenever HPD\_IN is low.
 4. HPD kill: an N-MOSFET (e.g. 2N7002 or a JLCPCB basic small-signal FET) pulls the TDP0604 HPD\_IN low, gated by MCU line HPD\_KILL, **pulled to killed** (gate pulled high). One FET gives three functions: HPD low towards every DUT, redriver power-down (terminations off), and the forced-replug pulse.
-5. Firmware releases HPD\_KILL only while the selected input's +5 V sense is present, and kills it again within 10 ms when that +5 V disappears.
+5. Keep MUX_EN low whenever the selected source lacks +5 V. HPD kill alone cannot isolate DDC.
 6. OUT5V\_EN\_A/B let firmware remove +5 V from a sink (monitor sees no source, may go to standby or reset its HDMI state).
 7. DDC level: DDC and HPD on the input side of the redriver are 5 V signals (HPD towards DUTs is 3.3 V from the TDP0604). The TS3DV642 sideband channels must pass 5 V; the designer checks in the datasheet whether they pass 5 V fully or clamp near 3.3 V minus a threshold, and Phase 0 measures DDC rise times with a scope.
 
@@ -160,7 +160,7 @@ An STM32G0 MCU behind an FTDI USB-to-UART bridge drives all select, enable and H
 | SEL\_R0, SEL\_R1, SEL\_R2 | out | down | Right half L1/L2/L3 selects |
 | SEL\_F | out | down | Final L4 mux: left / right half |
 | SEL\_OUT | out | to OUT-A | Output demux |
-| MUX\_EN | out | to enabled | Enable of all 15 tree muxes |
+| MUX\_EN | out | to disabled | Enable of all 15 tree muxes |
 | DMX\_EN | out | to enabled | Enable of the output demux |
 | HPD\_KILL | out | **to killed** | HPD kill FET gate: HPD low to all inputs + TDP0604 power-down |
 | OUT5V\_EN\_A, OUT5V\_EN\_B | out | to on | Sink +5 V load switch enables |
@@ -176,7 +176,7 @@ An STM32G0 MCU behind an FTDI USB-to-UART bridge drives all select, enable and H
 ### Safe defaults (R9)
 
 - With no firmware running: HPD\_KILL holds the TDP0604 HPD\_IN low, so every input sees HPD low and the redriver is powered down with its input terminations off. No DUT is terminated or back-powered, and no picture is passed.
-- Select lines default to IN 0 (top left) → OUT-A and MUX\_EN/DMX\_EN to enabled, so firmware only has to release HPD\_KILL to show IN 0.
+- Selects default to IN 0 and OUT-A. The tree stays isolated until firmware verifies source power and configures the redriver.
 - OUT5V\_EN pulled on, LED\_OE pulled off. Pull resistor values 10 kΩ unless a datasheet requires otherwise (the TI reference design uses 10 kΩ on TS3DV642 SEL pins).
 
 ### Sensing and LEDs
@@ -351,7 +351,7 @@ Firmware exposes a line-based ASCII protocol on the USB-C serial port (115200 8N
 | `hpd low` / `hpd high` | Hold HPD low / release |
 | `status [json]` | Selected input, sink, mode, MUX\_EN, per-input +5 V (16 bits), OUT-A/B HPD, 5 V fault flags, TDP0604 state, uptime |
 | `scan` | Bitmap of inputs with +5 V present |
-| `autooff on/off` | Auto-disconnect when the selected input loses +5 V (default on; off only for debugging a DUT that does not drive its +5 V pin) |
+| `autooff on/off` | Always enforce source power checks. Reject `off` |
 | `redriver ...` | Read/write TDP0604 registers over I2C (`redriver rd <reg>`, `redriver wr <reg> <val>`) for EQ tuning |
 | `events on/off` | Enable `EVT input <n> 5v up/down`, `EVT sink <A/B> hpd up/down`, `EVT sel <n>`, `EVT fault <A/B>` |
 | \`cfg default \<n | off> \<mon |
@@ -362,8 +362,8 @@ Firmware exposes a line-based ASCII protocol on the USB-C serial port (115200 8N
 ### Behaviour
 
 - **Logical → physical map:** IN 0–7 left top to bottom, IN 8–15 right top to bottom. The right half is a rotated copy, so its 3-bit select value is inverted (physical k = 7 − logical k). The map is a const table in firmware so a layout change only touches one table.
-- **Switching sequence:** HPD\_KILL on → wait 100 ms (configurable) → change SEL lines → wait 1 ms → HPD\_KILL off. The DUT that loses the sink and the DUT that gains it both see a clean HPD low pulse on every switch.
-- **Auto-disconnect:** if the selected input's +5 V goes low, assert HPD\_KILL within 10 ms (redriver powers down, its terminations go off) (and report `EVT`); restore when +5 V returns.
+- **Switching sequence:** follow [the pin map](pinmap.md#start-up-switching-and-loss-of-source-power), including the 100 ms disconnect.
+- **Auto-disconnect:** Clear MUX_EN within 10 ms of losing source power, disable DMX_EN and assert HPD_KILL. Recheck power before reconnecting.
 - **Sink auto mode:** follow OUT-B HPD with 500 ms debounce (the ROCK 5B+ receiver driver holds HPD low until an EDID is loaded).
 - **Buttons:** NEXT short press = next input with +5 V; long press (> 1 s) = `sel off`. OUT short press = toggle sink; long press = `sink auto`.
 - **LEDs:** green per-input LED on for the selected input, slow blink when selected but +5 V missing; yellow per-input LED follows that input's +5 V sense (driven by the MCU through the 74HC595 chain, never powered from the DUT's +5 V). LED\_OUTA / LED\_OUTB show the active sink. LED\_STATUS: 1 Hz heartbeat, fast blink on error.

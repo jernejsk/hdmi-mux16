@@ -12,15 +12,13 @@ board". SW1 positions are numbered as on the silkscreen legend; "safe" = every s
      the tree disabled.
 2. Plug a monitor into OUT-A. Measure at OUT-A pin 18: 5 V. Turn SW1-7 ON and the 5 V goes away.
    Turn it back OFF.
-3. Read the TDP0604 over J3 (Qwiic / STEMMA QT pinout, 3.3 V) at 7-bit address 0x5C. In the
-   safe state TDP_EN is low, which holds the device in reset. Turn SW1-2 (TDP ON) ON and it
-   answers.
-4. Turn SW1-1 (TREE ON) and SW1-3 (HPD ON) ON.
-   - The monitor's HPD reaches IN2: check the HPD probe at IN3 after SW1-4 ON, or at IN2's pin 19.
-   - The redriver leaves power-down.
-5. Program the redriver:
-   - LANE_SWAP: register 0x0A bit 7 (`pinmap.md`).
-   - Linear mode and the EQ setting under test: see the TDP0604 datasheet register map.
+3. Turn SW1-6 ON to isolate the demux. Turn SW1-2 ON, then access the
+   redriver at 7-bit address 0x5C via J3. Follow the [initialization sequence](pinmap.md#start-up-switching-and-loss-of-source-power).
+4. With SW1-1 OFF, set SW1-4 OFF for IN2 or ON for IN3. Verify source +5 V and
+   sink HPD before connecting. Turn SW1-3 ON, SW1-6 OFF and finally SW1-1 ON.
+   Check source HPD and read EDID. Disconnect the tree before removing DUT power.
+5. For a sink change, turn SW1-1 OFF, SW1-6 ON and SW1-3 OFF. Wait at least
+   100 ms, change SW1-5, update EQ and repeat step 4.
 
 ## Exit tests
 
@@ -30,11 +28,21 @@ board". SW1 positions are numbered as on the silkscreen legend; "safe" = every s
 | EQ either side | Same, step the EQ register down and up until errors appear | Passing EQ range; choose the middle |
 | 4K60 into ROCK 5B+ via OUT-B | SW1-5 ON | Capture stable, SCDC errors at the source |
 | 1080p60, 4K30 | Same path | Errors |
-| Sink switch at 4K60 | Toggle SW1-5 while streaming | DUT re-reads EDID, scrambling resumes, recovery < 3 s |
-| Isolation | DUT off, SW1-3 OFF (HPD killed) or SW1-2 OFF, both sinks powered | DUT pins: TMDS, DDC, HPD, +5 V < 0.3 V. TDP0604 input impedance: no 50 Ω to 3.3 V, measured at J103 |
+| Sink switch at 4K60 | Use step 5 starting from a streaming link | DUT re-reads EDID, scrambling resumes, recovery < 3 s |
+| Isolation | DUT off, SW1-1 OFF, SW1-6 ON, SW1-3 OFF, both sinks powered | DUT pins: TMDS, DDC, HPD, +5 V < 0.3 V. Repeat with SW1-6 OFF to test reset defaults |
 | DDC rise time | Scope on the SCL / SDA probes at IN3 and OUT-A / OUT-B, EDID read at 100 kHz | Rise time ≤ 1 µs. If not, fit the 10 kΩ DNP pull-ups on the output |
 
-Other checks:
+## Additional checks
+
+- With no DUT attached, select IN3 and enable the tree with HPD killed.
+  Check for termination at J103 with the redriver enabled and again in reset.
+  A disconnected tree would mask the redriver impedance. Record open-circuit
+  DDC voltages with both sinks powered. Do not connect a powered-off DUT here.
+- Use a dummy load to test loss of source +5 V while routed. Record peak and
+  duration of reverse current until isolation. Repeat on the main board with
+  firmware running and stalled. Treat any back-powering as an R7 failure.
+- Measure HPD at the connector, CTRL and RD_HPDIN with each sink, demux on/off
+  and kill asserted/released. Check both LV snoop lines during SCDC traffic.
 
 - **Neighbour leakage:** a second DUT on IN2 driving TMDS with HPD low (forced output) while IN3
   runs 4K60. The SCDC counters must not move.
@@ -44,4 +52,4 @@ Other checks:
 ## Using an external controller
 
 Turn every SW1 switch OFF and drive the lines through J2 (CTRL). The pinout is printed on the
-silkscreen. Every line keeps its pull resistor, so an undriven line falls back to the safe state.
+silkscreen. Use 5 V tolerant HPD inputs and a MUX_EN driver capable of sourcing 3.3 mA. Every line keeps its pull resistor, so an undriven line falls back to the safe state.

@@ -220,3 +220,30 @@ into `hw/phase0/`; fab files in `fab/phase0/`.
   the LEDs.
 - Run the JLCPCB impedance calculator once more on the ordered stackup.
 - Phase 0 board: build and measure before ordering the full board (spec, Phase 0).
+
+## Isolation and HPD
+
+The resistor changes use the existing copper and footprints on both boards.
+
+- Main R32 and Phase 0 R36 pull MUX_EN down with 1 kΩ. Budgeting 10 µA per
+  [TS3DV642](https://www.ti.com/lit/ds/symlink/ts3dv642.pdf) EN input gives
+  0.15 V across 1 kΩ for 15 devices versus 1.5 V across 10 kΩ. Check below
+  0.5 V during reset and rail ramps. The driver supplies about 3.3 mA when on.
+- Main R82 and Phase 0 R9 limit kill current to about 0.5 mA at 5 V.
+  With the [TDP0604](https://www.ti.com/lit/ds/symlink/tdp0604.pdf) minimum
+  110 kΩ HPD_IN pull-down, 10 kΩ series gives 2.2 V from a stiff 2.4 V source.
+  Verify at least 2.0 V at the IC when released. Keep LV snoop pull-ups DNP
+  because the device includes pull-ups to VIO.
+- Main R88/R89 and R94/R95, Phase 0 R25/R26 and R31/R32 use 5.1 kΩ over
+  15 kΩ. A loaded 3.3 V HPD gives 2.46 V nominal. At 5.3 V the upper
+  1% tolerance corner gives 3.98 V. Use [STM32G071](https://www.st.com/resource/en/datasheet/stm32g071cb.pdf)
+  PF0/PF1 as FT digital inputs without internal pulls or HSE. Check HPD with
+  the board off as well, since the absolute limit at VDD = 0 is 4 V.
+  A 2.4 V high gives only 1.79 V. Sinks with weak or low HPD require a
+  buffered receiver if they fail the GPIO threshold. Do not qualify those
+  sinks on the divider alone.
+
+The tree has no independent source-power interlock. Reset isolates it, but a
+running or stuck controller can hold it on after a DUT loses power. R7 remains
+open until power-loss testing. A strict guarantee independent of firmware
+requires hardware gating from the selected source's power-good signal.

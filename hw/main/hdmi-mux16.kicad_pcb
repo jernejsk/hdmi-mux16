@@ -14299,7 +14299,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "5k1"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "7ad92c1c-3983-4c0f-a04f-2a3552ee0d59")
@@ -14344,7 +14344,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C25905"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -14356,7 +14356,7 @@
 				)
 			)
 		)
-		(property "MPN" "0402WGF1003TCE"
+		(property "MPN" "0402WGF5101TCE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -16792,7 +16792,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "5k1"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "eec5bc47-90c0-4d13-9fe8-9fd484bd8148")
@@ -16837,7 +16837,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C25905"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -16849,7 +16849,7 @@
 				)
 			)
 		)
-		(property "MPN" "0402WGF1003TCE"
+		(property "MPN" "0402WGF5101TCE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -54176,7 +54176,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "1k"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "7480e10c-9f8b-4520-ad21-6a4b67a508b3")
@@ -54221,7 +54221,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25744"
+		(property "LCSC" "C11702"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -54233,7 +54233,7 @@
 				)
 			)
 		)
-		(property "MPN" "0402WGF1002TCE"
+		(property "MPN" "0402WGF1001TCE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -75936,7 +75936,7 @@
 				)
 			)
 		)
-		(property "Value" "150k"
+		(property "Value" "15k"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "cb806c3d-12fb-4e53-aa7e-1fe311b8af89")
@@ -75981,7 +75981,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25755"
+		(property "LCSC" "C25756"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -75993,7 +75993,7 @@
 				)
 			)
 		)
-		(property "MPN" "0402WGF1503TCE"
+		(property "MPN" "0402WGF1502TCE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -82314,7 +82314,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "10k"
 			(at 0 1.17 90)
 			(layer "F.Fab")
 			(uuid "97b84e36-c05f-4279-bcf9-50dd6d640168")
@@ -82359,7 +82359,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C11702"
+		(property "LCSC" "C25744"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -82371,7 +82371,7 @@
 				)
 			)
 		)
-		(property "MPN" "0402WGF1001TCE"
+		(property "MPN" "0402WGF1002TCE"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -97041,7 +97041,7 @@
 				)
 			)
 		)
-		(property "Value" "150k"
+		(property "Value" "15k"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "53453c2f-d8fb-4f73-8b3a-f076232d70fd")
@@ -97086,7 +97086,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25755"
+		(property "LCSC" "C25756"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -97098,7 +97098,7 @@
 				)
 			)
 		)
-		(property "MPN" "0402WGF1503TCE"
+		(property "MPN" "0402WGF1502TCE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
