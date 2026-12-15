@@ -6,6 +6,7 @@ Do not order the archived rev A boards. Their redriver channel mapping is incorr
 Passive 16-input, 2-output HDMI 2.0 switch for a board farm: a TS3DV642 mux tree, a TDP0604 linear
 redriver and a TS3DV642 output demux, controlled by an STM32G071 behind an FT231XS USB-UART.
 
+- [3D views of rev B](docs/renders/README.md)
 - [docs/spec.md](docs/spec.md): design specification
 - [docs/design-note.md](docs/design-note.md): stackup, TMDS lengths, deviations, parts
 - [docs/pinmap.md](docs/pinmap.md): MCU pins, I2C devices, LED chain, select logic for the firmware
