@@ -90,7 +90,7 @@ rev A or set LANE_SWAP on rev B.**
 - The nominal bundle spacing does not apply to pad launches or the crossover.
   Return vias flank the crossover. The spec's 0.5 mm center distance is below
   the 0.55 mm drill spacing limit for two 0.3 mm holes. The two central vias are
-  3.38 mm from their nearest ground via. Verify the transition
+  3.38 mm and 2.98 mm from their nearest ground vias. Verify the transition
   and via discontinuities in the [pilot build](main-bringup.md).
 - **Inter-pair fans:** small lane fans on the M2 → M3 diagonals take up the length difference of
   the L3 → L4 turn.

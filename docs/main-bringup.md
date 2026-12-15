@@ -20,7 +20,7 @@ in the [README](../README.md) again after any changes.
   Inspect shell solder joints and confirm connector orientation at assembly.
 - L2 is the ground reference for top-layer TMDS. Eighteen nets use parts of
   L3 for routing. The L3 area under the bottom crossover is reserved for GND.
-  The two central signal vias are 3.38 mm from the nearest ground via. This
+  The two central signal vias are 3.38 mm and 2.98 mm from ground vias. This
   misses the 0.5 mm goal. The loss sweep cannot validate this return path.
 - JLCPCB reported sufficient inventory for two units across 43 BOM lines
   on the check date. C3824239 was the only low-stock line at 15 pieces.
@@ -163,6 +163,9 @@ the ground return, regulator tolerance and transient response.
   loads before Q1, U19 and return losses. Verify the 4.8 V minimum at the jack.
 
 ### TMDS
+
+See the [coupled crossover and eye analysis](crossover.md) for the updated
+pre-redriver model with TI input termination data.
 
 The [TS3DV642 data sheet](https://www.ti.com/lit/ds/symlink/ts3dv642.pdf#page=9)
 provides typical single-switch S21 plots. Each curve is roughly 1.5 dB down near
