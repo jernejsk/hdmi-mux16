@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 import pcbnew
@@ -41,8 +42,8 @@ NOTES = """# HDMI-MUX16 {title} rev {rev}: fabrication notes
 
 - 4 layers, 1.6 mm, FR-4 TG155, {w:.1f} x {h:.1f} mm, single board (no panel unless JLCPCB requires one).
 - Stackup **JLC04161H-3313** (L1-L2 and L3-L4 prepreg 3313, 0.1 mm), outer copper 1 oz, inner 0.5 oz.
-- **Impedance control: yes.** 100 ohm differential, edge-coupled coated microstrip on L1 over L2:
-  trace 0.15 mm, gap 0.35 mm (all nets of class TMDS, layer F.Cu). JLCPCB calculator: 101.2 ohm.
+- **Impedance control: yes.** 100 ohm differential, coated microstrip on L1 over L2 and L4 over L3:
+  nominal 0.15 mm trace, 0.35 mm gap (TMDS). Preserve the designed launch and crossover geometry.
 - Surface finish ENIG, green solder mask, white silkscreen.
 - Vias: 0.3 mm drill / 0.5 mm pad (signal), 0.4 / 0.8 mm (supply). **Vias tented** (silkscreen crosses
   some via pads). The exposed pads of the TS3DV642 and TDP0604 carry plain 0.3 mm thermal vias:
@@ -172,14 +173,16 @@ def docs(board):
     for side in ('top', 'bottom'):
         subprocess.run(['kicad-cli', 'pcb', 'render', '--side', side, '--width', str(w), '--height', str(h),
                         '--quality', 'high', '-o', os.path.join(FAB, 'render-%s.png' % side), PCB],
-                       check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 ASSEMBLY = {
     'main': """- Hand-soldered THT: 18 HDMI receptacle shell legs (4 each), barrel jack, USB-C shell pegs.
-- DNP (footprints only, not in the BOM): input TMDS ESD, debug/expansion headers J5-J8, DDC/CEC pull-ups.
-- TDP0604 (U16) stock at LCSC is low: buy ahead and consign if JLCPCB has none.""",
-    'phase0': """- Hand-soldered THT: 4 HDMI receptacle shell legs (4 each), barrel jack.
+- DNP (footprints only, not in the BOM): input TMDS ESD, debug/expansion headers J5-J9, EQ straps, DDC/CEC pull-ups.
+- Confirm U16 availability before ordering. Verify C25794 placement in the assembler preview.
+  Its offset and rotation assume the same symmetric 0402 footprint as the other divider resistors.
+- Fit R139–R141. Follow [the pilot procedure](../../docs/main-bringup.md) before connecting multiple DUTs.""",
+    'phase0': """- **Archived. Do not fabricate. The redriver channel mapping is incorrect.**\n- Hand-soldered THT: 4 HDMI receptacle shell legs (4 each), barrel jack.
 - DNP (footprints only, not in the BOM): input TMDS ESD, CTRL header (2.54 mm 2x12), DDC/CEC pull-ups,
   TDP0604 strap resistors, the alternative select straps.
 - TDP0604 stock at LCSC is low: buy ahead and consign if JLCPCB has none.""",
@@ -192,7 +195,7 @@ def notes(board):
     title = 'main board' if board == 'main' else 'Phase 0 test board'
     holes = sum(1 for fp in pcbnew.LoadBoard(PCB).GetFootprints() if str(fp.GetReference()).startswith('H'))
     with open(os.path.join(FAB, 'fab-notes.md'), 'w') as f:
-        f.write(NOTES.format(title=title, rev=REV, w=W, h=H, name=NAME, holes=holes, assembly=ASSEMBLY[board]))
+        f.write(NOTES.format(title=title, rev=REV if board == 'main' else 'A', w=W, h=H, name=NAME, holes=holes, assembly=ASSEMBLY[board]))
 
 
 def main():
@@ -205,13 +208,19 @@ def main():
     board = 'phase0' if a.p0 else 'main'
     select(board)
     os.makedirs(FAB, exist_ok=True)
+    if board == 'main':
+        # Do not replace release files with an incomplete routing checkpoint.
+        with tempfile.TemporaryDirectory() as work:
+            run('kicad-cli', 'sch', 'erc', '--severity-error', '--exit-code-violations',
+                '-o', os.path.join(work, 'erc.rpt'), SCH)
+        subprocess.run([sys.executable, os.path.join(GEN, 'drcfilter.py'), PCB], check=True)
     z = gerbers()
     groups, missing = bom_cpl()
     notes(board)
     print('gerbers:', z)
     print('BOM lines:', len(groups), ' placements:', sum(len(v) for v in groups.values()))
     if missing:
-        print('NO JLC ROTATION (CPL uses 0, run gen/jlc_rot.py):', ' '.join(missing))
+        raise SystemExit('Missing CPL rotation data for ' + ' '.join(missing))
     if not a.no_docs:
         docs(board)
     if not a.no_stock:

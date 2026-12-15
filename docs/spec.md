@@ -56,7 +56,7 @@ Every input passes through exactly four passive 2:1 muxes, one redriver and one 
 - **Tree structure:** two identical 8:1 halves (left, right), each 4 + 2 + 1 devices (levels L1, L2, L3), then one final 2:1 device (L4) combining the halves.
 - **Insertion loss budget:** about 1.6 dB at 3 GHz per device (datasheet, TS3DV642-Q1 figures), so 4 levels ≈ 6.4 dB before PCB traces. This is why the redriver exists and why trace length per level must be minimised.
 - **Select lines:** each half gets its own 3 select lines (SEL\_L0..2, SEL\_R0..2): all L1 devices in a half share bit 0, L2 bit 1, L3 bit 2. The final device uses SEL\_F. Separate lines per half let firmware correct for the right half being a 180°-rotated copy (physical position k = logical input 7 − k, which is the bitwise inverse of k for 3 bits).
-- **Device select pins:** the TS3DV642 has separate select inputs for the high-speed and sideband channels (see datasheet SEL1/SEL2 truth table). Tie them so TMDS and sideband always switch together. Designer must confirm the truth table and the power-down (enable) pin polarity from the current datasheet.
+- **Device select pins:** the TS3DV642 has separate select inputs for the high-speed and sideband channels (see datasheet SEL1/SEL2 truth table). Tie SEL1 high for all channels, drive SEL2 for A/B selection. EN low isolates all channels (TI Table 1).
 - **Enable:** MUX_EN defaults low (1 kΩ to ground), DMX_EN high. Disable both before switching.
 - **Unused channels:** none expected. If a device has a spare channel, terminate per datasheet.
 
@@ -67,7 +67,7 @@ Every input passes through exactly four passive 2:1 muxes, one redriver and one 
 - **Mode:** linear redriver (TI's recommendation for HDMI sink applications; strap LINEAR\_EN per datasheet). Linear mode keeps the output a linear function of the DUT's signal, so a marginal DUT transmitter stays visible in the sink's SCDC error counters.
 - **Inputs:** DC-coupled, straight from the L4 mux. The TDP0604 inputs are internally biased to 3.3 V through about 50 Ω per line, i.e. it presents a normal HDMI sink termination to the DUT. No AC-coupling capacitors.
 - **Equaliser:** programmable up to 12 dB at 3 GHz. Strap a default chosen on the Phase 0 board for the worst-case path, and wire the TDP0604 I2C interface to the MCU bus (MODE pin set for I2C control per datasheet) so firmware can tune it.
-- **Power-down = isolation:** the TDP0604 powers down when HPD\_IN is low (0.55 mW). The designer must confirm in the datasheet that its main-link inputs are high-impedance (terminations off) in this state; Phase 0 measures it. If they are not, add the mitigation listed under Risks before layout.
+- **Power-down = isolation:** the TDP0604 powers down when HPD\_IN is low (0.55 mW). The designer must confirm in the datasheet that its main-link inputs are high-impedance (terminations off) in this state; the main pilot measures it. If they are not, add the mitigation listed under Risks before layout.
 - **HPD path:** sink HPD → output demux → HPD\_KILL FET → TDP0604 HPD\_IN; TDP0604 HPD\_OUT (level shifter set to 3.3 V) → L4 mux HPD channel → tree → selected DUT. HPD\_KILL defaults to killed, so without firmware HPD is low on every input and the redriver is powered down.
 - **DDC:** DDC passes straight through from the L4 mux to the output demux. Connect the TDP0604 DDC snoop pins as the datasheet requires for sink-side HDMI 2.0 operation (TMDS bit-clock-ratio detection); do not insert its DDC buffer in the path unless the datasheet requires it. Designer confirms the snoop pins' 5 V tolerance.
 - **Stock risk:** LCSC listed only 16 TDP0604IRNQR and no TDP0604RNQR when checked. Buy ahead and consign to JLCPCB.
@@ -108,17 +108,17 @@ The sideband rules exist to keep EDID live from the real sink and to make sure a
 | 13 | CEC | From demux CEC; optional 27 kΩ pull-up to 3.3 V DNP footprint |
 | 15, 16 | SCL, SDA | From demux DDC. **No board pull-ups by default:** the DUT's own 1.5–2 kΩ source pull-ups pass through the mux and the sink has its own 47 kΩ. DNP 10 kΩ footprints to 5V\_OUTx, only if Phase 0 shows slow rise times |
 | 18 | +5 V to sink | From 5V\_SYS through a per-output current-limited load switch with reverse-current blocking and an enable pin driven by the MCU (OUT5V\_EN\_x, pulled on). Must supply ≥ 55 mA at 4.8–5.3 V |
-| 19 | HPD | From demux HPD; also to an MCU input through a divider (5.1 kΩ / 15 kΩ) for OUT\_HPD\_A / OUT\_HPD\_B sensing |
+| 19 | HPD | From demux HPD; also to an MCU input through a divider (51 kΩ / 150 kΩ) for OUT\_HPD\_A / OUT\_HPD\_B sensing |
 
 ### Rules
 
 1. Input +5 V pins are never tied together, never tied to a board rail, and only loaded by ≥ 100 kΩ sense dividers.
-2. No DDC pull-ups to any board rail on the input side of the mux tree; none on the output side either unless Phase 0 requires the 10 kΩ DNP option (two parallel 2 kΩ pull-ups would exceed the current an EDID EEPROM is specified to sink).
+2. No DDC pull-ups to any board rail on the input side of the mux tree; none on the output side either unless the main pilot requires the 10 kΩ DNP option (two parallel 2 kΩ pull-ups would exceed the current an EDID EEPROM is specified to sink).
 3. TMDS isolation: the TDP0604 sits between every DUT and every sink. A DUT only ever sees the TDP0604 input terminations, which are off whenever HPD\_IN is low.
 4. HPD kill: an N-MOSFET (e.g. 2N7002 or a JLCPCB basic small-signal FET) pulls the TDP0604 HPD\_IN low, gated by MCU line HPD\_KILL, **pulled to killed** (gate pulled high). One FET gives three functions: HPD low towards every DUT, redriver power-down (terminations off), and the forced-replug pulse.
 5. Keep MUX_EN low whenever the selected source lacks +5 V. HPD kill alone cannot isolate DDC.
 6. OUT5V\_EN\_A/B let firmware remove +5 V from a sink (monitor sees no source, may go to standby or reset its HDMI state).
-7. DDC level: DDC and HPD on the input side of the redriver are 5 V signals (HPD towards DUTs is 3.3 V from the TDP0604). The TS3DV642 sideband channels must pass 5 V; the designer checks in the datasheet whether they pass 5 V fully or clamp near 3.3 V minus a threshold, and Phase 0 measures DDC rise times with a scope.
+7. DDC level: DDC and HPD on the input side of the redriver are 5 V signals (HPD towards DUTs is 3.3 V from the TDP0604). The TS3DV642 sideband channels must pass 5 V; the designer checks in the datasheet whether they pass 5 V fully or clamp near 3.3 V minus a threshold, and the main pilot measures DDC rise times with a scope.
 
 ### ESD
 
@@ -421,7 +421,7 @@ Prices are LCSC list prices seen in December 2026 at the noted quantity; stock c
 
 Keep the order below EUR 150 to stay inside JLCPCB's IOSS VAT collection; a EUR 3 temporary EU customs duty per item line applies since July 2026.
 
-## Phase 0 test board
+## Phase 0 test board (original plan, superseded for rev B)
 
 Before the full board, build a small board that reproduces the worst-case path of one input, to prove the 594 MHz link, pick the TDP0604 equaliser setting, and confirm that the redriver isolates an unpowered DUT, for about USD 30–50.
 
@@ -482,7 +482,7 @@ Tests 1, 2, 3, 4, 6 on all inputs, and test 7 at 4K60 for 1 minute per input and
 
 ## Deliverables, open questions and risks
 
-The designer delivers a KiCad project and JLCPCB-ready manufacturing files for Phase 0 first, then the full board, and resolves the open questions below with the owner before layout.
+For rev B, run the [main-board pilot](main-bringup.md) directly. Apply the link, sideband and isolation exit criteria to the pilot.
 
 ### Deliverables
 
@@ -490,7 +490,7 @@ The designer delivers a KiCad project and JLCPCB-ready manufacturing files for P
 2. JLCPCB files: Gerbers, drill, BOM with LCSC part numbers, CPL with verified rotations, fab notes (stackup name, impedance table, ENIG).
 3. A design note listing: stackup and computed pair geometry, worst-case TMDS path length per segment, chosen part numbers and alternatives, deviations from this spec with reasons.
 4. Pin map table (MCU, TCA9555, 74HC595 outputs → LEDs, logical input → physical connector → select bits) for the firmware.
-5. Phase 0 board files (same format) delivered and ordered before the full board.
+5. Main-board qualification results before any production run.
 
 ### Open questions for the owner
 
@@ -509,11 +509,11 @@ The designer delivers a KiCad project and JLCPCB-ready manufacturing files for P
 
 | Risk | Mitigation |
 | --- | --- |
-| Four passive levels plus traces exceed the 6 Gbit/s loss budget | TDP0604 equaliser (up to 12 dB at 3 GHz), short segments, thin-prepreg stackup; Phase 0 measures the real path |
+| Four passive levels plus traces exceed the 6 Gbit/s loss budget | TDP0604 equaliser (up to 12 dB at 3 GHz), short segments, thin-prepreg stackup; the main pilot measures the real path |
 | TDP0604 stock at LCSC is very low | Buy in advance and consign to JLCPCB |
-| TDP0604 inputs are not high-impedance in power-down or when unpowered | Measured on Phase 0. If they are not: switch the sinks' +5 V off (OUT5V\_EN) whenever the selected input is absent, and add a per-board option to cut the TDP0604 supply with a load switch |
-| TDP0604 DDC snoop pins not 5 V tolerant, or snoop not needed in linear mode | Confirm in the datasheet; Phase 0 test: switch sinks at 4K60 |
-| TS3DV642 sideband channels clamp 5 V DDC near 3.3 V | Datasheet check; DDC rise times measured on Phase 0; 10 kΩ DNP pull-ups as fallback |
+| TDP0604 inputs are not high-impedance in power-down or when unpowered | Measure on the main pilot. If they are not: switch the sinks' +5 V off (OUT5V\_EN) whenever the selected input is absent, and add a per-board option to cut the TDP0604 supply with a load switch |
+| TDP0604 DDC snoop pins not 5 V tolerant, or snoop not needed in linear mode | Confirm in the datasheet; main pilot test: switch sinks at 4K60 |
+| TS3DV642 sideband channels clamp 5 V DDC near 3.3 V | Datasheet check; DDC rise times measured on the main pilot; 10 kΩ DNP pull-ups as fallback |
 | A DUT is back-powered through HDMI and does not reset on power cycle | TDP0604 isolation, safe-off default, sense-only +5 V, auto-disconnect; tests 4 and 10 |
 | A DUT drives TMDS even with HPD low (forced output) and leaks into the selected path | Off-isolation of the unselected mux port (about −23 dB at 1.7 GHz per device); expected harmless, watch SCDC counters with such a DUT on a neighbouring input |
 | HDMI plugs too wide for the pitch | ≥ 21 mm pitch; check the owner's cables before layout |

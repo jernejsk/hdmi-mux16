@@ -1,6 +1,6 @@
 """Grid router for everything but TMDS and GND (both are done before it runs).
 
-0.05 mm grid, F.Cu + B.Cu, A* in gen/grt.c. Every copper item stamps the area where the centre line
+0.05 mm grid, F.Cu + B.Cu, optional In2 on main, A* in gen/grt.c. Every copper item stamps the area where the centre line
 of another net's narrowest track may not go; wider tracks and vias check a disk around the centre.
 Rules on top of the netclass clearance (also in the board's .kicad_dru):
 - F.Cu / B.Cu: nothing closer than 0.5 mm to a TMDS track or via, sideband (DDC, HPD, CEC) not
@@ -34,7 +34,7 @@ HW0 = 0.075              # half width of the narrowest track; stamps are sized f
 EDGE = 0.3
 ESC = 1.5                # pin-field escape radius around a pad inside a TMDS zone
 PIN_FIELD = 2.0          # ... and the waiver only holds this close to a TMDS pad of a U/J/D part (tmdscheck)
-RIP_MAX = 8              # rip-ups of one net per round
+RIP_MAX = 2              # rip-ups of one net per round
 WIN = 10.0               # search window around source and target first (mm), then the board
 TMDS_ANY, TMDS_SB, TMDS_VIA = 0.5, 1.0, 1.0
 HOLE_R = 0.2 + 0.25 + RES / 2  # around a via's drill edge: largest drill radius + hole-to-hole
@@ -44,7 +44,7 @@ WIDTH_DEFAULT = 0.15
 NECK = {'Power': (0.15,), 'Supply': (0.3, 0.2)}   # fallback widths where the class width does not get out
 VIA = {'Supply': (0.8, 0.4)}
 VIA_DEFAULT = (0.5, 0.3)
-COST = (30.0, 1.0, 1.0, 40.0, 1.3)   # via, F.Cu step, B.Cu step, step over routed copper, A* weight
+COST = (30.0, 1.0, 1.0, 12.0, 1.45)   # via, F.Cu step, B.Cu step, step over routed copper, A* weight
 PEN_BAND = 64                         # 1/16 units: +4 per step in the TMDS band
 HIST = 16                             # added where a blocked connection had to cross routed copper
 LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
@@ -57,7 +57,7 @@ _lib = None
 def lib(build):
     global _lib
     if _lib is None:
-        so = os.path.join(build, 'libgrt.so')
+        so = os.path.join(build, 'libgrt_multilayer.so')
         src = os.path.join(GEN, 'grt.c')
         if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
             subprocess.run(['cc', '-O2', '-shared', '-fPIC', '-o', so, src, '-lm'], check=True)
@@ -84,7 +84,7 @@ class Grid:
     def __init__(self, w, h):
         self.w, self.h = w, h
         self.nx, self.ny = int(round(w / RES)) + 1, int(round(h / RES)) + 1
-        shp = (2, self.ny, self.nx)
+        shp = (len(LAYERS), self.ny, self.nx)
         self.hard = np.zeros(shp, np.uint8)
         self.cnt, self.s1, self.s2 = np.zeros(shp, np.int16), np.zeros(shp, np.int32), np.zeros(shp, np.int64)
         self.rcnt, self.rs1, self.rs2 = np.zeros(shp, np.int16), np.zeros(shp, np.int32), np.zeros(shp, np.int64)
@@ -148,7 +148,7 @@ class Grid:
         sl, m = wm
         c, a, b = self.cnt[l][sl][m].astype(np.int64), self.s1[l][sl][m].astype(np.int64), self.s2[l][sl][m]
         ok = (c == 0) | ((a == c * net) & (b == c * net * net))
-        return bool(ok.all() and not (self.hard[l][sl][m] & hardmask).any())
+        return bool(ok.all() and not (self.hard[l][sl][m] & (hardmask | 4)).any())
 
 
 def item_polys(item, layer, clearance):
@@ -219,7 +219,7 @@ class Router:
                 if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
                     d = IU(max(p.GetDrillSize().x, p.GetDrillSize().y)) / 2
                     x, y = IU(p.GetPosition().x), IU(p.GetPosition().y)
-                    for li in (0, 1):
+                    for li in range(len(LAYERS)):
                         wm = g.caps((x, y), (x, y), d + 0.25 + HW0 + MARGIN)
                         g.hard[li][wm[0]][wm[1]] = 3
                     wm = g.caps((x, y), (x, y), d + 0.25 + 0.25 + MARGIN)
@@ -266,6 +266,14 @@ class Router:
                     for pts in item_polys(t, lay, TMDS_VIA + 0.4):
                         wm = g.poly(pts)
                         g.novia[wm[0]][wm[1]] = 1
+        if pcbnew.In2_Cu in LAYERS:
+            # Rev B: keep the bottom crossover reference plane and the control
+            # supply island intact, including a margin around each perimeter.
+            inner = g.hard[LAYERS.index(pcbnew.In2_Cu)]
+            # Bit 4 excludes tracks but lets through vias cross the island.
+            island = inner[int(137/RES):, int(43/RES):int(81/RES)]
+            island[island == 0] = 4
+            inner[int(65/RES):int(77/RES), int(58/RES):int(70/RES)] = 3
         for z in self.b.Zones():
             if not z.GetIsRuleArea() or not z.GetDoNotAllowTracks():
                 continue
@@ -344,7 +352,7 @@ class Router:
         g = self.g
         w0, vd, _, hm = self.params(net)
         w = w or w0
-        maxexp = maxexp or 4 * g.hard.size   # weighted A* reopens cells: one pass is not enough
+        maxexp = maxexp or 1400000   # bound a failed search before trying rip-up or neck-down
         st = np.zeros(g.hard.shape, np.uint8)
         bb = [g.nx, g.ny, 0, 0]
         for cells, bit in ((src, 1), (dst, 2)):
@@ -371,6 +379,9 @@ class Router:
         voff, nv = disk(vd / 2 - HW0 + RES / 2)
         if hm not in self.hardc:
             self.hardc[hm] = (g.hard & hm).astype(np.uint8) if hm != 3 else (g.hard != 0).astype(np.uint8)
+            if pcbnew.In2_Cu in LAYERS:
+                li = LAYERS.index(pcbnew.In2_Cu)
+                self.hardc[hm][li][g.hard[li] == 4] = 4
         hard = self.hardc[hm]
         if self.esc.get(net):
             hard = hard.copy()
@@ -384,7 +395,7 @@ class Router:
         out = np.zeros(3 * 200000, np.int32)
         code = self.nets[net].GetNetCode()
         n = lib(self.build).grt_route(
-            g.nx, g.ny, ptr(hard), ptr(g.cnt), ptr(g.s1), ptr(g.s2), ptr(g.rcnt), ptr(g.rs1), ptr(g.rs2),
+            len(LAYERS), g.nx, g.ny, ptr(hard), ptr(g.cnt), ptr(g.s1), ptr(g.s2), ptr(g.rcnt), ptr(g.rs1), ptr(g.rs2),
             ptr(self.penc), ptr(self.novc), ptr(st), ptr(np.array(bb + win, np.int32)), code, int(soft),
             ptr(toff), nt, ptr(voff), nv, ptr(np.array(COST, np.float32)), maxexp, ptr(out), 200000)
         if n <= 0:
@@ -446,7 +457,7 @@ class Router:
             if s[0] == 't':
                 g.stamp(s[1], g.caps(s[2], s[3], sw(s, w) / 2 + CLR + HW0 + MARGIN), code, sign, True)
             else:
-                for li in (0, 1):
+                for li in range(len(LAYERS)):
                     g.stamp(li, g.caps(s[1], s[1], vd / 2 + CLR + HW0 + MARGIN), code, sign, True)
                 wm = g.caps(s[1], s[1], vdr / 2 + HOLE_R)
                 g.vblk[wm[0]][wm[1]] += sign
@@ -464,7 +475,7 @@ class Router:
             if s[0] == 't':
                 out.append((s[1],) + g.caps(s[2], s[3], r))
             else:
-                out += [(li,) + g.caps(s[1], s[1], max(r, 0.1)) for li in (0, 1)]
+                out += [(li,) + g.caps(s[1], s[1], max(r, 0.1)) for li in range(len(LAYERS))]
         return out
 
     def conflicts(self, net, segs, w=None):
@@ -601,7 +612,7 @@ class Router:
                 done += 1
                 if time.time() - self.saved > 600:
                     self.checkpoint()
-                if done % 50 == 0:
+                if done % 20 == 0:
                     self.log('round %d: %d nets, %d in queue, %.0f s' % (rnd, done, len(queue), time.time() - t0))
             bad = []
             for n, _ in self.failed:

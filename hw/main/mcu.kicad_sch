@@ -6,7 +6,7 @@
 	(paper "A2")
 	(title_block
 		(title "STM32G071 controller, debug, buttons, pull defaults")
-		(rev "A")
+		(rev "B")
 		(company "HDMI-MUX16")
 	)
 	(lib_symbols
@@ -8272,16 +8272,26 @@
 			)
 		)
 	)
-	(label "NRST"
+	(global_label "NRST"
+		(shape bidirectional)
 		(at 73.66 99.06 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "ac01c2bd-d042-5b9d-8a05-e97d58dde196")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(global_label "SEL_L0"
 		(shape bidirectional)
@@ -10098,16 +10108,26 @@
 			)
 		)
 	)
-	(label "NRST"
+	(global_label "NRST"
+		(shape bidirectional)
 		(at 208.28 154.94 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "6c8e39d6-1ca9-576a-8def-95545431fc17")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 208.28 154.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(global_label "SEL_R0"
 		(shape bidirectional)
@@ -10802,16 +10822,26 @@
 			)
 		)
 	)
-	(label "NRST"
+	(global_label "NRST"
+		(shape bidirectional)
 		(at 259.08 93.98 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "cead6f22-f55f-527b-aaa4-13a33a6d4348")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 259.08 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -11763,16 +11793,26 @@
 			)
 		)
 	)
-	(label "NRST"
+	(global_label "NRST"
+		(shape bidirectional)
 		(at 332.74 60.96 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "5df13a83-d238-5de9-ac33-ea404ae207ea")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 332.74 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(global_label "FT_CBUS0"
 		(shape bidirectional)
@@ -12141,27 +12181,47 @@
 			)
 		)
 	)
-	(label "NRST"
+	(global_label "NRST"
+		(shape bidirectional)
 		(at 386.08 104.14 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "84703738-45b1-5112-a31b-d51ba0813c3f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 386.08 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
-	(label "NRST"
+	(global_label "NRST"
+		(shape bidirectional)
 		(at 386.08 104.14 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "84703738-45b1-5112-a31b-d51ba0813c3f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 386.08 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -12521,16 +12581,26 @@
 			)
 		)
 	)
-	(label "NRST"
+	(global_label "NRST"
+		(shape bidirectional)
 		(at 353.06 152.4 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "92eee383-5b4f-5492-b582-937e59329a76")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 353.06 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(label "SWCLK"
 		(at 401.32 152.4 180)
@@ -12688,16 +12758,26 @@
 		)
 		(uuid "8af74525-6f1e-5dd7-9342-8ea56d3fe7d1")
 	)
-	(label "NRST"
+	(global_label "NRST"
+		(shape bidirectional)
 		(at 447.04 157.48 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "b1c9b133-4ab3-5737-94a4-1018790e57e5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 447.04 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -13044,16 +13124,26 @@
 			)
 		)
 	)
-	(label "NRST"
+	(global_label "NRST"
+		(shape bidirectional)
 		(at 381 215.9 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "b6ad6539-1fb8-5d4b-8cbd-21b8dae3fb04")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 381 215.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(label "SWDIO"
 		(at 406.4 215.9 270)

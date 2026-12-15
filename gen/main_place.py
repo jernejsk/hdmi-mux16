@@ -50,7 +50,15 @@ def escapes(pcb, g, report, direct_=False, tdp_groups=(['1', '6', '7'], ['28', '
             pins = [p for p in grp if pcb.net_of(ref, p) and (ref, p) not in skip]
             try:
                 # demux pins 1-4 sit beside the TDP0604 -> demux bundle: shorter 0.5 mm zone
-                escape_group(pcb, g, ref, pins, skip=1.6 if (ref == dmx and '1' in grp) else 0.8)
+                if ref == pcb.mux('MUX') and grp[0] in ('4', '14'):
+                    # The reversal starts close to L4. Spread the two groups
+                    # away from its outer lanes before they reach the via row.
+                    fan(pcb, g, ref, pins, skip=1.6,
+                        params=[(a, d * math.sqrt(2), b, b + .65, flip)
+                                for a in (.06, .12, .18) for d in (1.45, 1.6, 1.8, 2.0)
+                                for b in (.30, .40, .52) for flip in (0, 1)])
+                else:
+                    escape_group(pcb, g, ref, pins, skip=1.6 if ref == dmx and '1' in grp else 0.8)
             except RuntimeError as e:
                 report.append(str(e))
     tdp = pcb.ref('MUX_HPD', '11')
@@ -216,7 +224,7 @@ def place_core(pl):
     fl = sorted(fids, key=lambda r: int(r[3:]))[3:]
     for f, (x, y) in zip(fl, ((tx - 5.5, ty - 4.0), (tx + 5.5, ty + 4.0))):
         pl.place(f, x, y, radius=9)
-    tps = [r for r in c if r.startswith('TP')]
+    tps = sorted((r for r in c if r.startswith('TP')), key=lambda r: int(r[2:]))[:3]
     for k, ref in enumerate(tps):
         pl.place(ref, l4x - 9.0, l4y + 3.0 + 2.2 * k, radius=6)
 
@@ -352,7 +360,7 @@ def place_all(pcb, W, H, cy, r180, right_net):
     fiducials(pcb, W, H)
     g = init_grid(pcb, W, H)
     fail = []
-    escapes(pcb, g, fail)
+    escapes(pcb, g, fail, tdp_groups=(['1', '6', '7', '8'], ['28', '25', '24', '22', '21'],))
     pl = Placer(pcb, g)
     place_inputs_left(pl, cy)
     side = place_side_left(pl, cy)
@@ -370,6 +378,24 @@ def place_all(pcb, W, H, cy, r180, right_net):
     place_core(pl)
     place_outputs_sb(pl)
     fail += place_control(pl, W, H)
+    pl.place('J9', 83, 106, radius=18)
+    tx, ty = pcb.pos(pcb.ref('MUX_HPD', '11'))
+    for r in by_sheet(pcb, '/Core/'):
+        if r in pl.placed or not r.startswith(('R', 'TP')):
+            continue
+        net = pcb.net_of(r, '1')
+        if r.startswith('TP'):
+            if net == 'GND':
+                x, y = pcb.pos('TP%d' % (int(r[2:]) - 1))
+            elif net.startswith(('IN3_', 'OUTA_', 'OUTB_')):
+                j = comp_on(pcb, net, '15' if net.endswith('SCL') else '16', 'HDMI_A')
+                x, y = pcb.pad(j, '15')
+                x, y = (x + 5, y) if net.startswith('IN') else (x, y + 6)
+            else:
+                x, y = tx + 10, ty + (6 if net.startswith('MUX_S') else -5)
+        else:
+            x, y = (tx + 10, ty) if net.startswith('MUX_') else (tx - 9, ty)
+        pl.place(r, x, y, rots=(0, 90), radius=14)
     fail += sorted(r for r in pcb.fps if r not in pl.placed and r not in fail and
                    not r.startswith(('H', 'FID')) and pcb.pos(r) == (0.0, 0.0))
     return pl, fail

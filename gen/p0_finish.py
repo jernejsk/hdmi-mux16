@@ -48,7 +48,7 @@ def silkscreen(pcb):
         if ref == 'J102':
             sk.text('JLCJLCJLCJLC', x - 3.2, y, 0.8, rot=90, free=False)
     sk.text('HDMI-MUX16 PHASE 0', 14.0, 10.5, 1.5, radius=6)
-    sk.text('rev %s  %s' % (MF.REV, MF.DATE), 14.0, 13.0, 1.0, radius=6)
+    sk.text('rev %s  %s' % ('A', MF.DATE), 14.0, 13.0, 1.0, radius=6)
     dip = [r for r in pcb.fps if r.startswith('SW')][0]
     legend = ['%s ON:' % dip] + ['%d %s' % (k + 1, lbl) for k, (_, _, lbl) in enumerate(DIP)] + ['all OFF = safe']
     sk.text('\n'.join(legend), 9.0, 22.0, 1.0, radius=8)
@@ -71,7 +71,7 @@ def silkscreen(pcb):
         net = fp.Pads()[0].GetNetname()
         x, y = pcb.pos(ref)
         sk.text(PROBE.get(net, net), x, y - 1.4, 0.7, radius=4, rots=(0, 90))
-    sk.text('HDMI-MUX16 Phase 0 rev %s' % MF.REV, W / 2, H / 2, 3.0, layer=pcbnew.B_SilkS, free=False)
+    sk.text('HDMI-MUX16 Phase 0 rev %s' % 'A', W / 2, H / 2, 3.0, layer=pcbnew.B_SilkS, free=False)
     return sk.miss
 
 

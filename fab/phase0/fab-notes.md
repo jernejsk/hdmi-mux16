@@ -1,3 +1,5 @@
+> **Archived rev A. Do not order.** The lane assignment is incorrect. Use main rev B and docs/main-bringup.md.
+
 # HDMI-MUX16 Phase 0 test board rev A: fabrication notes
 
 ## PCB

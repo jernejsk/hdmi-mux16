@@ -69,6 +69,7 @@ def main():
         from p0_pcb import HW, PRJ, W, H
     else:
         from main_pcb import HW, PRJ, W, H
+        grouter.LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu)
     from project import write_project
     build = os.path.join(HW, 'build')
     os.makedirs(build, exist_ok=True)

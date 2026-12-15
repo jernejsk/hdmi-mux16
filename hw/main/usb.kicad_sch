@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "USB-C, FT231XS USB-UART (self-powered)")
-		(rev "A")
+		(rev "B")
 		(company "HDMI-MUX16")
 	)
 	(lib_symbols

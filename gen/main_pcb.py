@@ -398,37 +398,16 @@ def route_l3_l4(pcb, report):
         report.update(emit(pcb, bd))
 
 
-XO_PITCH = 2.5                 # lane pitch in the L4 -> TDP0604 crossover row
 DMX_SH0 = (0.45, 0.45, 0.45, -0.45)   # TDP0604 -> demux pair shifts (gap D0/CK for the HPD_IN via)
 DMX_LEAD = 2.0                 # straight into the demux common pads
 TDP_LEAD = 0.75                 # straight into the TDP0604 input pads
-L4_LEAD = 2.9                  # L4 -> TDP0604: straight out of L4 before spreading to XO_PITCH
 
 
-def crossover(pcb, x, y, pnet, nnet, t1=0.5):
-    """Swap P (east, x + 0.25) and N (west) of one lane heading north from y. Each conductor makes
-    one excursion to B.Cu of equal length: P dives first and crosses under N's top-layer diagonal,
-    N dives after the crossing. Returns (lengths {net: (top, bottom)}, y at the cell end, GND via
-    positions)."""
-    a, d = 0.4, 0.8                        # via offset from the lane centre, P's diagonal span
-    y1 = y - t1
-    l4 = d * math.sqrt(2)
-    vp1, vp2 = (x + a, y1), (x - a, y1 - d)
-    vn1, vn2 = (x + a, y1 - d), (x + a, y1 - d - l4)
-    ye = vn2[1] - 0.15
-    jg = 0.15
-    ptop = [[(x + 0.25, y), (x + 0.25 + jg, y - jg), vp1], [vp2, (x - a, vn2[1]), (x - 0.25, ye)]]
-    ntop = [[(x - 0.25, y), (x - 0.25, y1 - (a - 0.25)), vn1], [vn2, (x + 0.25, ye)]]
-    for net, tops, bot in ((pnet, ptop, [vp1, vp2]), (nnet, ntop, [vn1, vn2])):
-        for seg in tops:
-            pcb.track(net, seg, F, 0.15)
-        pcb.track(net, bot, B, 0.15)
-        for v in bot:
-            pcb.via(net, *v)
-    lens = {pnet: (sum(length(t) for t in ptop), l4), nnet: (sum(length(t) for t in ntop), l4)}
-    g = XO_PITCH / 2                        # midway between lanes: >= 0.5 mm from the copper of both
-    gnd = [(x + g, y1 - 0.6), (x + g, vn2[1]), (x - g, vp2[1])]
-    return lens, ye, gnd
+def input_escape(pad, via):
+    x, y = pad
+    direction = 1 if x > 64 else -1
+    return [pad, (x, y + 1.005), (x + direction * .100, y + 1.205),
+            (via[0], y + 1.705), via]
 
 
 def gap_escape(pcb, bd, ref, pin, a, b, back=False, gap=1.0, dmin=0.85):
@@ -446,69 +425,71 @@ def gap_escape(pcb, bd, ref, pin, a, b, back=False, gap=1.0, dmin=0.85):
         pts.append(bd.line.at(q, (lo(q) + hi(q)) / 2))
     pts = [p for k, p in enumerate(pts) if k in (0, len(pts) - 1) or
            abs((pts[k + 1][0] - p[0]) * (p[1] - pts[k - 1][1]) - (p[0] - pts[k - 1][0]) * (pts[k + 1][1] - p[1])) > 1e-6]
+    if back and pin in ('11', '17'):
+        # The two neighbours turn at different stations. A horizontal
+        # midpoint would violate perpendicular clearance at the inner bend.
+        pts = input_escape(pts[0], pts[-1])
+    if pin == '32' and not back:
+        # Allow for the slanted CK launch, whose perpendicular gap is
+        # smaller than the horizontal distance at this station.
+        pts[-1] = (pts[-1][0] - 0.055, pts[-1][1])
     net = pcb.net_of(ref, pin)
     pcb.track(net, pts, F, 0.15)
     pcb.via(net, *pts[-1])
+    if back:
+        # Leave the TMDS return via row on B.Cu before the grid router starts.
+        x, y = pts[-1]
+        pcb.track(net, [(x, y), (x, y - 1.0)], B, 0.15)
 
 
 def route_l4_tdp(pcb, report):
-    from blocks import TDP_IN_SWAP
-    l4 = pcb.mux('MUX')
+    """Reverse all eight conductors, preserving P/N and channel identity through U16.
+
+    A trace at x starts north-east on F.Cu, changes layer at x=d, and runs
+    north-west on B.Cu to -x. Distances d-x and d+x sum to 2d on every lane.
+    """
+    from blocks import TDP_IN
     tdp = pcb.ref('MUX_HPD', '11')
-    start = pcb.tmds_pads(l4, 'com')
-    end = {}
-    for lane, (pp, pn) in TDP_IN_SWAP.items():
-        end[(lane, 'P')] = pcb.pad(tdp, pp)
-        end[(lane, 'N')] = pcb.pad(tdp, pn)
+    start = pcb.tmds_pads(pcb.mux('MUX'), 'com')
+    end = {(l, pol): pcb.pad(tdp, pin) for l, pair in TDP_IN.items() for pol, pin in zip('PN', pair)}
     xs, ys = centre(start)
     xe, ye = centre(end)
-    net = lambda l, p: 'MUX_%s%s' % (l, p)  # noqa: E731
-    lanes_o = [1.5 * XO_PITCH - i * XO_PITCH for i in range(4)]
-    # piece A: straight out past the L4 sideband escapes, then spread to the crossover pitch
-    bd, _ = make_bundle([(xs, ys), (xs, ys - 20)], start, net, LANES)
-    s = bd.centres_to(L4_LEAD, lanes_o)
-    s += 0.2
-    ya = ys - s
-    for c in bd.conds():
-        c.hold(s)
-    pa = {}
-    for c in bd.conds():
-        pts = c.points(Line([(xs, ys), (xs, ya)]))
-        pcb.track(c.net, pts, F, 0.15)
-        pa[c.net] = length(pts)
-    # crossover row
-    gnd = set()
-    tot = dict(pa)
-    yb = None
-    for lane, o in zip(LANES, lanes_o):
-        lens, yb, g = crossover(pcb, xs - o, ya, net(lane, 'P'), net(lane, 'N'))
-        for k, (t, b) in lens.items():
-            tot[k] += t + b
-        gnd.update((round(px, 3), round(py, 3)) for px, py in g)
-    kept = []
-    for g in sorted(gnd):                       # neighbouring lanes may want one in the same place
-        if all(math.hypot(g[0] - k[0], g[1] - k[1]) >= HOLE_PITCH for k in kept):
-            kept.append(g)
-            pcb.via('GND', *g)
-    # piece B: P now west of N; converge onto the TDP0604 inputs
+    assert abs(xs - xe) < 1e-6
+    d, pitch, sep = 3.48, 1.70, 0.72
+    ya = ys - 3.42
+    yb = ya - 2*d
+    net = lambda l, p: 'MUX_%s%s' % (l, p)
+    bd, _ = make_bundle([(xs, ys), (xs, ya)], start, net, LANES)
+    s = bd.centres_to(1.70, [(1.5-i)*pitch for i in range(4)])
     mid = {}
-    for lane, o in zip(LANES, lanes_o):
-        mid[(lane, 'P')] = (xs - o - 0.25, yb)
-        mid[(lane, 'N')] = (xs - o + 0.25, yb)
-    bd = Bundle([(xs, yb), (xs, ye)], [(net(l, 'P'), net(l, 'N'), offsets(Line([(xs, yb), (xs, ye)]), mid, None)[(l, 'P')],
-                                         offsets(Line([(xs, yb), (xs, ye)]), mid, None)[(l, 'N')]) for l in LANES])
-    # the crossover leaves P 0.124 mm longer: one bump on N
-    for (cp, cn) in bd.pairs:
-        cn.bump(0.2, 0.12, -1)
-        cp.hold(0.2 + 0.35)
-    finish_end(bd, end, LANES, lead=TDP_LEAD, fan=True)
+    for lane, pair in zip(LANES, bd.pairs):
+        for pol, c, sign in zip('PN', pair, (-1, 1)):
+            c.jog(s + 0.10, c.o + sign * (sep - SEP)/2)
+            x = -c.o
+            v = (xs + d, ya - (d-x))
+            w = (xs - x, yb)
+            mid[lane, pol] = w
+            top = c.points(bd.line) + [v]
+            pcb.track(c.net, top, F, 0.15)
+            pcb.track(c.net, [v, w], B, 0.15)
+            pcb.via(c.net, *v)
+            pcb.via(c.net, *w)
+            report[c.net] = length(top) + length([v, w])
+        pcb.via('GND', xs + d + 0.86, ya - d - sum(c.o for c in pair)/2)
+    order = LANES[::-1]
+    bd, _ = make_bundle([(xs, yb), (xs, ye)], mid, net, order)
+    for cp, cn in bd.pairs:
+        cp.jog(0.35, cp.o - (sep - SEP)/2)
+        cn.jog(0.35, cn.o + (sep - SEP)/2)
+    finish_end(bd, end, order, lead=TDP_LEAD, fan=True)
     for c in bd.conds():
         pts = c.points(bd.line)
         pcb.track(c.net, pts, F, 0.15)
-        tot[c.net] += length(pts)
-    for pin, a, b in (('11', 0, 1), ('14', 1, 2), ('17', 2, 3)):     # pins between the input pairs
-        gap_escape(pcb, bd, tdp, pin, a, b, back=True)
-    report.update(tot)
+        report[c.net] += length(pts)
+    for pin, a, b in (('11', 0, 1), ('14', 1, 2), ('17', 2, 3)):
+        gap_escape(pcb, bd, tdp, pin, a, b, back=True, gap=1.16, dmin=1.90)
+    for side in (-1, 1):
+        pcb.via('GND', xs + side * 3.82, yb - 0.58)
 
 
 X0_TURN = 2.0                  # extra straight before the first turn of a tree S (sideband escapes)
@@ -546,7 +527,8 @@ def route_tdp_demux(pcb, report, strap_gaps=False):
     s = bd.centres_to(0.75, [o + d for o, d in zip(cur, sh)])
     gaps = (('38', 0, 1), ('35', 1, 2), ('32', 2, 3)) if strap_gaps else (('32', 2, 3),)
     for pin, a, b in gaps:
-        gap_escape(pcb, bd, tdp, pin, a, b)
+        if not pcb.net_of(tdp, pin).startswith('unconnected-'):
+            gap_escape(pcb, bd, tdp, pin, a, b, gap=1.22, dmin=1.90)
     for c in bd.conds():
         c.hold(s + 0.9)
     if strap_gaps:          # back to the main board's bundle before the demux
@@ -626,7 +608,7 @@ def build(comps, nets, fans=None):
         route_tree_s(pcb, src, rep, fans)
     route_l3_l4(pcb, rep)
     route_l4_tdp(pcb, rep)
-    route_tdp_demux(pcb, rep)
+    route_tdp_demux(pcb, rep, strap_gaps=True)
     route_outputs(pcb, rep)
     return pcb, rep
 

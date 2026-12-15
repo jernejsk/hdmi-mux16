@@ -3,7 +3,7 @@
 
 python3 gen/tmdscheck.py <board.kicad_pcb> [-v]
 
-Rules (F.Cu, edge to edge, from a TMDS track to a track or via of another net):
+Rules (F.Cu and B.Cu, edge to edge, from a TMDS track to a track or via of another net):
   sideband (DDC / HPD / CEC)   >= 1.0 mm
   any other net, GND included  >= 0.5 mm
 Copper within PIN_FIELD of a TMDS pad of a U, J or D part is exempt: escapes start there between the
@@ -38,13 +38,19 @@ def mm(v):
 
 def check(path):
     b = pcbnew.LoadBoard(path)
+    return check_layer(b, pcbnew.F_Cu) + check_layer(b, pcbnew.B_Cu)
+
+
+def check_layer(b, layer):
     pads = np.array([(mm(p.GetPosition().x), mm(p.GetPosition().y)) for f in b.GetFootprints()
                      if f.GetReference()[0] in 'UJD' for p in f.Pads() if is_tmds(p.GetNetname())])
     tm = []                                       # (ax, ay, bx, by, half width)
     for t in b.GetTracks():
-        if t.Type() != pcbnew.PCB_VIA_T and t.GetLayer() == pcbnew.F_Cu and is_tmds(t.GetNetname()):
+        if t.Type() != pcbnew.PCB_VIA_T and t.GetLayer() == layer and is_tmds(t.GetNetname()):
             tm.append((mm(t.GetStart().x), mm(t.GetStart().y), mm(t.GetEnd().x), mm(t.GetEnd().y),
                        mm(t.GetWidth()) / 2))
+    if not tm:
+        return []
     tm = np.array(tm)
     cell = 3.0
     buckets = collections.defaultdict(list)
@@ -55,12 +61,12 @@ def check(path):
     hits = []
     for t in b.GetTracks():
         net = t.GetNetname()
-        if is_tmds(net) or not t.IsOnLayer(pcbnew.F_Cu):
+        if is_tmds(net) or not t.IsOnLayer(layer):
             continue
         gap = gap_of(net)
         if t.Type() == pcbnew.PCB_VIA_T:
             pts = [(mm(t.GetPosition().x), mm(t.GetPosition().y))]
-            hw = mm(t.GetWidth(pcbnew.F_Cu)) / 2
+            hw = mm(t.GetWidth(layer)) / 2
             kind = 'via'
         else:
             ax, ay, bx, by = mm(t.GetStart().x), mm(t.GetStart().y), mm(t.GetEnd().x), mm(t.GetEnd().y)

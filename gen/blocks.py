@@ -21,11 +21,7 @@ HDMI_GND = ('2', '5', '8', '11', '17', 'SH')
 # TDP0604 data pins
 TDP_IN = {'D2': ('9', '10'), 'D1': ('12', '13'), 'D0': ('15', '16'), 'CK': ('18', '19')}
 TDP_OUT = {'D2': ('40', '39'), 'D1': ('37', '36'), 'D0': ('34', '33'), 'CK': ('31', '30')}
-# LANE_SWAP (CFG1 strap high or reg 0x0A bit 7): IN_D2 -> OUT_CLK, IN_D1 -> OUT_D0, IN_D0 -> OUT_D1,
-# IN_CLK -> OUT_D2. The TS3DV642 common port is the mirror image of the TDP0604 input row, so
-# lane l of the mux feeds the input pins that the swap sends to OUT_l; only P/N stays crossed.
-TDP_IN_SWAP = {'CK': TDP_IN['D2'], 'D0': TDP_IN['D1'], 'D1': TDP_IN['D0'], 'D2': TDP_IN['CK']}
-
+# TI Figure 8-1: the physical channels are straight through in both modes.
 NO_BOM = ('TP', 'FID', 'HOLE', 'FLAG')
 
 
@@ -94,17 +90,18 @@ class Ctx:
                           '3': 'GND', '8': 'GND'}, dnp=dnp)
 
     def tdp0604(self, sheet, at, inp, outp, en, hpd_in, hpd_out, scl, sda, lv_scl, lv_sda, straps=None,
-                lane_swap=True):
+                supply='+3V3'):
         """straps: {pin: net or None} for the 4-level / 2-level strap pins (default: all floating)."""
-        pins = {'1': '+3V3', '6': '+3V3', '20': '+3V3', '28': '+3V3', '14': '+3V3', '41': 'GND',
+        pins = {'41': 'GND',
                 '7': en, '11': hpd_out, '32': hpd_in, '21': scl, '22': sda, '24': lv_scl, '25': lv_sda,
                 '26': None, '27': None, '3': None}
+        for pin in ('1', '6', '14', '20', '28'):
+            pins[pin] = supply
         for pin in ('2', '4', '5', '8', '17', '23', '29', '35', '38'):
             pins[pin] = None
         pins.update(straps or {})
-        tin = TDP_IN_SWAP if lane_swap else TDP_IN
         for l in LANES:
-            pins[tin[l][0]], pins[tin[l][1]] = '%s_%sP' % (inp, l), '%s_%sN' % (inp, l)
+            pins[TDP_IN[l][0]], pins[TDP_IN[l][1]] = '%s_%sP' % (inp, l), '%s_%sN' % (inp, l)
             pins[TDP_OUT[l][0]], pins[TDP_OUT[l][1]] = '%s_%sP' % (outp, l), '%s_%sN' % (outp, l)
         return self.part(sheet, 'TDP0604', 'TDP0604', at, pins)
 

@@ -6,7 +6,7 @@
 	(paper "A2")
 	(title_block
 		(title "8:1 mux tree, left half")
-		(rev "A")
+		(rev "B")
 		(company "HDMI-MUX16")
 	)
 	(lib_symbols

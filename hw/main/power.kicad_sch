@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "5 V barrel jack input, 3.3 V LDO")
-		(rev "A")
+		(rev "B")
 		(company "HDMI-MUX16")
 	)
 	(lib_symbols

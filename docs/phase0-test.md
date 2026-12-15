@@ -1,3 +1,5 @@
+> **Archived rev A. Do not order.** The lane assignment is incorrect. Use main rev B and docs/main-bringup.md.
+
 # Phase 0 bring-up and exit tests
 
 Board: `hw/phase0/` (see the design note, "Phase 0 test board"). Exit criteria: spec, "Phase 0 test

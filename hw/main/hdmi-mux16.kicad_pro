@@ -228,6 +228,10 @@
         "pattern": "+3V3"
       },
       {
+        "netclass": "Power",
+        "pattern": "RD_VCC"
+      },
+      {
         "netclass": "Supply",
         "pattern": "+5V"
       },

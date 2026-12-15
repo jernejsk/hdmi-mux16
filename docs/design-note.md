@@ -1,4 +1,4 @@
-# HDMI-MUX16 design note (rev A)
+# HDMI-MUX16 design note (main rev B)
 
 Companion to [spec.md](spec.md). Firmware view: [pinmap.md](pinmap.md).
 
@@ -6,6 +6,10 @@ Both boards are generated. For the main board, `gen/main_sch.py` writes the sche
 parts and routes TMDS, `gen/main_route.py` routes everything else with a small grid router
 (`gen/grouter.py`, search core in `gen/grt.c`) and `gen/main_finish.py` adds silkscreen, pours and stitching. The Phase 0 board has its own `p0_*`
 scripts. See the README for the order.
+
+The released main PCB also incorporates reused low-speed routes, manual cleanup
+and rerouting. Start production exports from the committed board. Regenerating
+placement and routing creates a new layout that needs to be qualified again.
 
 ## Board
 
@@ -29,10 +33,10 @@ JLCPCB JLC04161H-3313: L1-L2 prepreg 3313, 0.1 mm, Dk 4.1. Outer copper 1 oz, in
 
 | Layer | Use |
 | --- | --- |
-| L1 F.Cu | All TMDS, parts, GND pour kept 0.5 mm from TMDS |
+| L1 F.Cu | TMDS except crossover, parts, GND pour kept 0.5 mm from TMDS |
 | L2 In1 | Solid GND |
-| L3 In2 | GND, with a +3V3 island in the control region (x 44-80, y 138-170) |
-| L4 B.Cu | Sideband, low speed, supply traces, GND pour |
+| L3 In2 | GND with low-speed and power traces away from the crossover, plus a +3V3 island in the control region (x 44-80, y 138-170) |
+| L4 B.Cu | TMDS crossover, sideband, low speed, supply traces, GND pour |
 
 | Net class | Width / gap | Notes |
 | --- | --- | --- |
@@ -50,36 +54,44 @@ Chain per input: connector → M1 → M2 → M3 → L4 → TDP0604 → demux →
 devices and the demux are TS3DV642. The right half is the left half rotated by 180° about the
 board centre, so every input sees the same path.
 
-Every lane of every input has the same length. Pre-TDP worst case is 131.73 mm, 1.73 mm over the
-130 mm target (deviation). The longer straights out of the mux pads that keep sideband escapes 1.0 mm
-from TMDS cost about 3 mm (the layout without them was 128.71 mm). At roughly 0.1 dB/cm that is about
-0.02 dB at 3 GHz, small against the 12 dB TDP0604 equaliser; Phase 0 carries the same path and
-measures it. The longest-lane segment lengths below are from `hw/main/build/tmds_lengths.txt`.
+The longest pre-redriver horizontal trace path is **133.63 mm**, exceeding the
+130 mm goal by 3.63 mm. Each MUX conductor also traverses the 1.6 mm board twice.
+The generator reports planar lengths, excluding via barrels and device packages.
+Details are in `hw/main/build/tmds_lengths.txt` after generation.
 
 | Segment | Target | Left half | Right half |
 | --- | --- | --- | --- |
 | Connector → M1 | ≤ 15 | 19.5 | 19.5 |
 | M1 → M2 | ≤ 25 | 28.6 | 28.6 |
-| M2 → M3 | ≤ 35 | 53.3 | 55.2 |
+| M2 → M3 | ≤ 35 | 52.9 | 54.8 |
 | M3 → L4 | ≤ 50 | 16.8 | 14.9 |
-| L4 → TDP0604 | ≤ 15 | 13.6 | 13.6 |
-| **Connector → TDP0604** | **≤ 130** | **131.73** | **131.73** |
-| TDP0604 → demux | ≤ 15 | 14.8 | |
+| L4 → TDP0604 | ≤ 15 | 15.9 | 15.9 |
+| **Connector → TDP0604** | **≤ 130** | **133.63** | **133.63** |
+| TDP0604 → demux | ≤ 15 | 15.5 | |
 | Demux → output connector | ≤ 25 | 34.6 | |
-| **TDP0604 → output** | TI ≤ 50.8 | **49.34** | |
+| **TDP0604 → output** | TI ≤ 50.8 | **50.09** | |
 
 Matching results:
 - Intra-pair: ≤ 0.001 mm per segment. Bumps sit at the corner that creates the mismatch.
-- Inter-pair before the TDP0604: 0.25 mm. Inter-pair end to end: 0.07 mm (OUT-A) and 0.09 mm (OUT-B).
+- Inter-pair before the TDP0604: 0.62 mm. Inter-pair end to end: 0.44 mm (OUT-A) and 0.46 mm (OUT-B).
 
-The individual segments miss their targets because of the geometry. With 21 mm connector pitch, an
-M1 cannot sit closer to both of its connectors. M3 has to reach the centre column, so the long run
-lands in M2 → M3 and the short one in M3 → L4. Only the total limits loss, and the total is met.
+### Physical lane routing
 
-Other TMDS details:
-- **L4 → TDP0604:** inputs are lane-swapped (TDP0604 LANE_SWAP), so the bundle needs no lane
-  crossings. Each lane swaps P/N once with a symmetric two-via crossover on L4. Nets are unchanged.
-  GND vias sit next to every signal via.
+[TI TDP0604 Figure 8-1](https://www.ti.com/lit/ds/symlink/tdp0604.pdf#page=26)
+shows that a physical input drives the corresponding physical output in either mode.
+The swap bit changes the channel functions on both sides. Rev A applied the reversal
+only to the input. That would deliver the source clock to sink D2. **Do not fabricate
+rev A or set LANE_SWAP on rev B.**
+
+- Rev B reverses the order of the eight traces between U15 and U16 with one
+  excursion to B.Cu per conductor. At offset x from the center, each trace moves
+  diagonally by d−x on F.Cu and d+x on B.Cu, giving equal planar length. Each
+  pair terminates with the correct polarity. B.Cu references In2 GND here.
+- The nominal bundle spacing does not apply to pad launches or the crossover.
+  Return vias flank the crossover. The spec's 0.5 mm center distance is below
+  the 0.55 mm drill spacing limit for two 0.3 mm holes. The two central vias are
+  3.38 mm from their nearest ground via. Verify the transition
+  and via discontinuities in the [pilot build](main-bringup.md).
 - **Inter-pair fans:** small lane fans on the M2 → M3 diagonals take up the length difference of
   the L3 → L4 turn.
 - **ESD:** flow-through TPD4E05U06 footprints sit inline at every connector. They are fitted on
@@ -91,15 +103,17 @@ Other TMDS details:
   TMDS copper.
 - **Pin escapes:** sideband pins of the TMDS parts are escaped by script — a fan pattern, or a
   grid maze router where the fan does not fit. The escapes route to a via and then continue on L4.
-- **Router** (`gen/grouter.py`): a 0.05 mm grid on L1 and L4 with A* search, rip-up and reroute.
+- **Router** (`gen/grouter.py`): a 0.05 mm grid on L1, L4 and selected L3 areas with A* search, rip-up and reroute.
   Freerouting did not finish either board: after several passes, about 40 % of the connections were
   still open.
   - TMDS copper is fixed. Nothing comes within 0.5 mm of a TMDS track or via, DDC / HPD / CEC
     not within 1.0 mm, on either layer. Other nets pay a cost for the band up to 1.5 mm.
   - The only exception is pads of TMDS parts that lie inside that zone: the rule is waived inside
     the 2 mm pin field, so their escapes can leave between the pairs.
-  - No vias within 1 mm of TMDS copper, so In1 and In2 stay whole under the pairs. No vias in
-    pads.
+  - The grid router excludes new vias within 1 mm of TMDS copper. Scripted launches,
+    thermal vias and GND stitching are checked separately. L2 stays GND. L3 signal
+    routing excludes x 58–70 mm, y 65–77 mm under the B.Cu crossover and the +3V3 island.
+    Review the return paths of low-speed signals on B.Cu where they cross L3 tracks.
   - Tracks: 0.15 mm for signals, 0.2 mm for +3V3, 0.5 mm for the 5 V nets (0.8 / 0.4 mm vias).
     A connection that does not get out of a pin field at that width is routed narrower: +3V3 at
     0.15 mm, the 5 V nets at 0.3 or 0.2 mm.
@@ -123,12 +137,12 @@ Other TMDS details:
 | Item | Spec | Here | Reason |
 | --- | --- | --- | --- |
 | Port expander | TCA9555 | TCA9535 | Same register map, no internal pull-ups. The 100k/150k sense dividers set the idle level, so pull-ups would only bias them |
-| Segment length targets | per segment, total ≤ 130 mm | Segments not met, total 131.73 mm | Geometry and the sideband escape straights, see above |
-| Demux → connector | ≤ 25 mm | 34.6 mm | Outputs 26 mm apart on the top edge. The TDP0604 → output total of 49.3 mm stays inside TI's 50.8 mm |
+| Segment length targets | per segment, total ≤ 130 mm | Segments not met, total 133.63 mm | Geometry and the sideband escape straights, see above |
+| Demux → connector | ≤ 25 mm | 34.6 mm | Outputs 26 mm apart on the top edge. The TDP0604 → output total of 50.09 mm stays inside TI's 50.8 mm |
 | Supply net class clearance | — | 0.15 mm | Needed to escape 0.5 mm pitch supply pins |
 | Exposed-pad vias | tented, out of paste | 0.3/0.5 mm thermal vias in the EP, paste windows ≥ 0.1 mm clear | Project footprints `*_EPV`. Order with tented vias |
-| P/N crossover at L4 → TDP0604 | stay on L1 | One L4 excursion per conductor | LANE_SWAP leaves each lane's P/N reversed. One transition per segment with GND vias beside each signal via, as rule 2 allows |
-| Inter-pair matching | ≤ 5 mm | 0.09 mm | Better than required |
+| Full bundle crossover | L1, nearby return vias | Two signal vias per conductor | Required to keep CLK and data on their physical channels. See above. |
+| Inter-pair matching | ≤ 5 mm | 0.46 mm | Better than required |
 | Reference designators | — | Hidden on silkscreen | Density. Labels name every connector, button and LED; refs remain on F.Fab |
 
 ## Parts
@@ -138,7 +152,7 @@ LCSC numbers for every fitted part are in `gen/parts.py` and the generated BOM.
 | Function | Part | LCSC | Alternative / note |
 | --- | --- | --- | --- |
 | Mux, 16x | TS3DV642A0RUAR | C157482 | — (spec alternatives need a re-layout) |
-| Redriver | TDP0604RNQR | C3824239 | TDP0604IRNQR C3824268. Low stock: buy ahead and consign |
+| Redriver | TDP0604RNQR | C3824239 | TDP0604IRNQR C3824268. Recheck stock before ordering |
 | MCU | STM32G071CBT6 | C432212 | Spec allows another LQFP-48 STM32G0 from the JLCPCB library |
 | USB-UART | FT231XS-R | C132160 | — |
 | Expander, 2x | TCA9535PWR | C130204 | TCA9555PWR (fits, adds pull-ups) |
@@ -152,78 +166,15 @@ LCSC numbers for every fitted part are in `gen/parts.py` and the generated BOM.
 | HDMI receptacle, 18x | C2858275 | C2858275 | THT shell legs |
 | USB-C | TYPE-C-31-M-12 | C165948 | — |
 
-## Phase 0 test board
+## Archived Phase 0
 
-Generated by `gen/p0_sch.py`, `gen/p0_pcb.py`, `gen/main_route.py --p0` and `gen/p0_finish.py`
-into `hw/phase0/`; fab files in `fab/phase0/`.
-
-- Standard PCBA at JLCPCB, as on the main board: the TDP0604 (0.4 mm pitch WQFN) is not offered on
-  Economic. It adds a $25 setup fee and 5 mm edge rails (110 × 100 mm fabricated).
-- 100 × 100 mm, same stackup, net classes and rules as the main board. Four M3 corner holes,
-  93 × 93 mm: the bench-rail spacing, as on the UART hub and the main board.
-- **Same copper as the main board.** The TMDS parts sit at their main board coordinates, and the
-  main board routing code lays the path: IN2 / IN3 (J102 / J103) → M1L1 → M2L0 → M3L → L4 →
-  TDP0604 → demux → OUT-A / OUT-B. Net names match the main board.
-- **Lengths:** pre-TDP 128.71 mm, the same as every main board input (19.5 / 27.5 / 52.1 / 15.8 /
-  13.8 mm). TDP0604 → output is ≤ 50.09 mm against 49.34 mm on the main board. The TDP0604 → demux
-  bundle opens two more gaps, for the vias of the EQ0 (pin 35) and TXSWG (pin 38) strap pins, and
-  closes them again before the demux. TI's limit is 50.8 mm.
-- **Unselected ports:**
-
-  | Port | Phase 0 |
-  | --- | --- |
-  | M1L1 | Its other input is real (IN2 / IN3 are neighbours) |
-  | M2L0 port B | Real bundle (27.5 mm) from a fitted dummy M1L0 with open ports |
-  | M3L port A | Open: that branch lies outside the cut-out |
-  | L4 port A | Real bundle (17.7 mm) from a fitted dummy M3R with open ports |
-
-  Decided with the owner: keep both dummies (spec asks for real unselected branches; two parts
-  already on the BOM). No M3L port A branch: the 52.1 mm M2L1 leg would need a bigger board or
-  copper off the main board coordinates, and its effect sits behind the off-port isolation. The
-  open port makes Phase 0 slightly optimistic, so pick the EQ from the middle of the passing range
-  and trim it over I2C on the main board.
-
-- **Sideband, power, outputs:** the main board's input sense dividers, HPD pull-downs, sideband
-  ESD, core sheet (HPD kill, DDC snoop FETs), output sheet (TPS2553, ESD fitted) and power entry.
-  The input +5 V sense goes to the CTRL header.
-- **Control:** no MCU. Every switch of SW1 OFF gives the main board's no-firmware state: tree off,
-  redriver off, HPD killed, IN2, OUT-A, demux on, sink +5 V on.
-
-  | SW1 | Line | ON |
-  | --- | --- | --- |
-  | 1 | MUX_EN | tree enabled |
-  | 2 | TDP_EN | redriver enabled |
-  | 3 | HPD_KILL | HPD released |
-  | 4 | SEL_L0 | IN3 instead of IN2 |
-  | 5 | SEL_OUT | OUT-B instead of OUT-A |
-  | 6 | DMX_EN | demux off |
-  | 7, 8 | OUT5V_EN_A / B | sink +5 V off |
-
-  SEL_L1 (low), SEL_L2 (high) and SEL_F (high) are fixed by 10k straps. The DNP footprint beside
-  each one is the other level.
-- **CTRL header** J2 (2.54 mm 2 × 12, DNP): all control lines, OUT5V_FLT_A/B, OUT_HPD_A/B, IN2/IN3
-  +5 V sense, I2C, +3V3 and GND. The pinout is printed on the silkscreen. An external controller
-  needs every SW1 switch OFF.
-- **I2C:** J3 is a JST-SH 4-pin with the Qwiic / STEMMA QT pinout (GND, 3V3, SDA, SCL). It is wired
-  to the TDP0604 (0x5C in I2C mode, MODE floating). 4k7 pull-ups are on the board.
-- **TDP0604 straps:** MODE, EQ0, EQ1, TXSWG and TXPRE each have DNP 0402 footprints to +3V3 and to
-  GND. Fit 1k or 20k per the datasheet's level table to run the redriver in pin-strap mode. The
-  other strap pins (CTLEMAP_SEL, LINEAR_EN, HPDOUT_SEL, AC_EN) float as on the main board: their
-  footprints did not leave room for the pin escapes, and I2C sets the same functions.
-- **Probe points:** SCL, SDA and HPD at IN2, IN3, OUT-A and OUT-B, plus the redriver's HPD_IN and
-  HPD_OUT. GND probe points sit next to each group for scope ground springs.
-
-## Open items before ordering
-
-- Re-check stock and price of every BOM line in the JLCPCB library.
-- Verify CPL rotations in the JLCPCB placement preview, especially the WQFN, the connectors and
-  the LEDs.
-- Run the JLCPCB impedance calculator once more on the ordered stackup.
-- Phase 0 board: build and measure before ordering the full board (spec, Phase 0).
+The checked-in Phase 0 files are rev A historical material and share the lane
+mapping error. The main-board pilot replaces this build. The shared generator
+has changed, so rerunning the old recipe does not reproduce those archived files.
 
 ## Isolation and HPD
 
-The resistor changes use the existing copper and footprints on both boards.
+Rev B changes the main board only. Phase 0 references below identify the older equivalents.
 
 - Main R32 and Phase 0 R36 pull MUX_EN down with 1 kΩ. Budgeting 10 µA per
   [TS3DV642](https://www.ti.com/lit/ds/symlink/ts3dv642.pdf) EN input gives
@@ -234,8 +185,8 @@ The resistor changes use the existing copper and footprints on both boards.
   110 kΩ HPD_IN pull-down, 10 kΩ series gives 2.2 V from a stiff 2.4 V source.
   Verify at least 2.0 V at the IC when released. Keep LV snoop pull-ups DNP
   because the device includes pull-ups to VIO.
-- Main R88/R89 and R94/R95, Phase 0 R25/R26 and R31/R32 use 5.1 kΩ over
-  15 kΩ. A loaded 3.3 V HPD gives 2.46 V nominal. At 5.3 V the upper
+- Main R88/R89 and R94/R95 use 51 kΩ over 150 kΩ to reduce HPD loading.
+  Phase 0 R25/R26 and R31/R32 used 5.1 kΩ over 15 kΩ. A loaded 3.3 V HPD gives 2.46 V nominal. At 5.3 V the upper
   1% tolerance corner gives 3.98 V. Use [STM32G071](https://www.st.com/resource/en/datasheet/stm32g071cb.pdf)
   PF0/PF1 as FT digital inputs without internal pulls or HSE. Check HPD with
   the board off as well, since the absolute limit at VDD = 0 is 4 V.

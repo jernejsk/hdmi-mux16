@@ -70,7 +70,7 @@ def write_project(hwdir, name):
             'netclass_assignments': None,
             'netclass_patterns': [{'netclass': 'TMDS', 'pattern': p} for p in TMDS_PATTERNS] +
                                  [{'netclass': 'USB', 'pattern': p} for p in ('USB_DP', 'USB_DM', 'FT_DP', 'FT_DM')] +
-                                 [{'netclass': 'Power', 'pattern': p} for p in ('GND', '+3V3')] +
+                                 [{'netclass': 'Power', 'pattern': p} for p in ('GND', '+3V3', 'RD_VCC')] +
                                  [{'netclass': 'Supply', 'pattern': p}
                                   for p in ('+5V', '5V_IN', '5V_OUT*', 'VBUS', 'PFET_G')],
         },

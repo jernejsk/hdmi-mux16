@@ -16,7 +16,7 @@ from schgen import Design  # noqa: E402
 
 HW = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'hw', 'main')
 
-d = Design('hdmi-mux16', rev='A', company='HDMI-MUX16')
+d = Design('hdmi-mux16', rev='B', company='HDMI-MUX16')
 c = Ctx(d)
 
 
@@ -109,24 +109,26 @@ def tree_sheet(side):
         t.add('C0402', '1u', '+3V3', 'GND')
 
 
-def core_sheet(straps=()):
+def core_sheet(straps=(), diagnostic=False):
+    rail = 'RD_VCC' if diagnostic else '+3V3'
+    if diagnostic:
+        straps = (('35', 'RD_EQ0'), ('8', 'RD_EQ1'))
     s = d.sheet('Core', 'core.kicad_sch', 'L4 final mux, TDP0604 redriver, output demux, HPD kill', paper='A2')
     s.text('L4: port B = left half (SEL_F high), port A = right half. TDP0604 in I2C mode (MODE floating, '
-           '7-bit address 0x5C); firmware sets LANE_SWAP (0x0A bit 7), linear mode and EQ. Inputs are wired '
-           'lane-swapped (MUX CK -> IN_D2 .. MUX D2 -> IN_CLK). Every lane crosses P/N once between L4 '
-           'and the TDP0604 (layout only, nets unchanged).', (25.4, 20.32))
+           '7-bit address 0x5C). Keep LANE_SWAP clear (0x0A bit 7). The crossover between L4 and U16 '
+           'preserves physical lane and polarity. Configure linear mode and EQ over I2C.', (25.4, 20.32))
     c.ts3dv642(s, (71.12, 106.68), 'MUX', 'M3R', 'M3L', 'MUX_EN', 'SEL_F')
     c.tdp0604(s, (215.9, 106.68), 'MUX', 'RD', 'TDP_EN', 'RD_HPDIN', 'MUX_HPD', 'I2C1_SCL', 'I2C1_SDA',
-              'RD_LVSCL', 'RD_LVSDA', straps=dict({'17': 'RD_MODE'}, **{p: n for p, n in straps}))
+              'RD_LVSCL', 'RD_LVSDA', supply=rail, straps=dict({'17': 'RD_MODE'}, **{p: n for p, n in straps}))
     c.ts3dv642(s, (360.68, 106.68), 'RD', 'OUTA', 'OUTB', 'DMX_EN', 'SEL_OUT',
                sb={'com': {'SCL': 'MUX_SCL', 'SDA': 'MUX_SDA', 'CEC': 'MUX_CEC', 'HPD': 'DMX_HPD'}})
     # HPD kill: one FET holds HPD_IN low -> HPD low to every DUT + TDP0604 power-down (terminations off)
     c.part(s, 'NFET', '2N7002', (91.44, 190.5), {'1': 'HPD_KILL', '2': 'GND', '3': 'RD_HPDIN'},
            fields={'Function': 'HPD kill'})
     # DDC snoop: pass FETs keep the 5 V DDC bus off the 3.3 V-only LV_DDC pins
-    c.part(s, 'NFET', '2N7002', (152.4, 190.5), {'1': '+3V3', '2': 'RD_LVSCL', '3': 'MUX_SCL'},
+    c.part(s, 'NFET', '2N7002', (152.4, 190.5), {'1': '+3V3', '2': 'RD_LVSCL', '3': 'TAP_SCL' if diagnostic else 'MUX_SCL'},
            fields={'Function': 'DDC snoop SCL'})
-    c.part(s, 'NFET', '2N7002', (213.36, 190.5), {'1': '+3V3', '2': 'RD_LVSDA', '3': 'MUX_SDA'},
+    c.part(s, 'NFET', '2N7002', (213.36, 190.5), {'1': '+3V3', '2': 'RD_LVSDA', '3': 'TAP_SDA' if diagnostic else 'MUX_SDA'},
            fields={'Function': 'DDC snoop SDA'})
     t = c.table(s, 40.64, 226.06, rows=7, colw=55.88)
     t.add('R0402', '10k', 'DMX_HPD', 'RD_HPDIN')
@@ -136,22 +138,48 @@ def core_sheet(straps=()):
     t.add('R0402', '10k', '+3V3', 'RD_LVSDA', dnp=True)
     t.skip(2)
     for k in range(4):
-        t.add('C0402', '100n', '+3V3', 'GND')            # TDP0604 VCC pins
-    t.add('C0402', '1u', '+3V3', 'GND')
-    t.add('C0805', '10u', '+3V3', 'GND')
-    t.add('C0402', '100n', '+3V3', 'GND')                # TDP0604 VIO
+        t.add('C0402', '100n', rail, 'GND')            # TDP0604 VCC pins
+    t.add('C0402', '1u', rail, 'GND')
+    t.add('C0805', '10u', rail, 'GND')
+    t.add('C0402', '100n', rail, 'GND')                # TDP0604 VIO
     for k in range(2):
         t.add('C0402', '100n', '+3V3', 'GND')            # L4, demux
     t.add('C0402', '1u', '+3V3', 'GND')
-    for p, net in straps:                                # Phase 0: every strap pin up/down
+    for p, net in (() if diagnostic else straps):                                # Phase 0: every strap pin up/down
         t.add('R0402', '1k', '+3V3', net, dnp=True)
         t.add('R0402', '1k', net, 'GND', dnp=True)
     for net in ('MUX_EN', 'SEL_F', 'HPD_KILL'):
         c.part(s, 'TP', 'TP', (330.2 + 25.4 * ('MUX_EN', 'SEL_F', 'HPD_KILL').index(net), 228.6), {'1': net},
                hide_value=True)
 
+    return s
 
-def output_sheet():
+
+def diagnostics(s):
+    # Allocate these last to preserve the existing assembly designators.
+    s.text('Bench access: hold NRST low before driving J9. 3V3 logic only. Leave straps open for I2C.',
+           (38.1, 299.72))
+    pins = ('GND', 'NRST', 'I2C1_SCL', 'I2C1_SDA', 'TDP_EN', 'HPD_KILL',
+            'MUX_EN', 'DMX_EN', 'SEL_OUT', 'GND', 'RD_VCC', '+3V3')
+    c.part(s, 'HDR2x6', 'AUX', (76.2, 337.82), {str(i): n for i, n in enumerate(pins, 1)}, dnp=True)
+    t = c.table(s, 162.56, 320.04, rows=4, colw=60.96)
+    t.add('R0402', '0R', '+3V3', 'RD_VCC')
+    c.flag(s, (162.56, 350.52), 'RD_VCC')  # fed via the populated jumper
+    for line in ('SCL', 'SDA'):
+        t.add('R0402', '0R', 'MUX_' + line, 'TAP_' + line)
+    t.skip(1)
+    for net in ('RD_EQ0', 'RD_EQ1'):
+        for rail in ('RD_VCC', 'GND'):
+            t.add('R0402', '1k', rail, net, dnp=True)
+    probes = ['RD_HPDIN', 'MUX_HPD', 'GND', 'MUX_SCL', 'MUX_SDA', 'GND']
+    for port in ('IN3', 'OUTA', 'OUTB'):
+        probes.extend([port + '_SCL', port + '_SDA', 'GND'])
+    for k, net in enumerate(probes):
+        c.part(s, 'TP', 'TP', (304.8 + k % 5 * 40.64, 312.42 + k // 5 * 22.86),
+               {'1': net}, hide_value=True)
+
+
+def output_sheet(diagnostic=False):
     s = d.sheet('Outputs', 'out.kicad_sch', 'OUT-A (monitor), OUT-B (capture), sink +5 V switches', paper='A2')
     s.text('Sink +5 V from 5V_SYS through TPS2553 (ILIM 100k: ~264 mA typ). No DDC pull-ups by default '
            '(DNP 10k to 5V_OUTx). CEC 27k pull-up DNP.', (25.4, 20.32))
@@ -169,8 +197,8 @@ def output_sheet():
         t.add('R0402', '100k', p + '_ILIM', 'GND')
         t.add('C0402', '1u', '+5V', 'GND')
         t.add('C0805', '10u', v5, 'GND')
-        t.add('R0402', '5k1', p + '_HPD', 'OUT_HPD_' + o)
-        t.add('R0402', '15k', 'OUT_HPD_' + o, 'GND')
+        t.add('R0402', '51k' if diagnostic else '5k1', p + '_HPD', 'OUT_HPD_' + o)
+        t.add('R0402', '150k' if diagnostic else '15k', 'OUT_HPD_' + o, 'GND')
         t.add('C0402', '100n', v5, 'GND')
         t.add('R0402', '10k', v5, p + '_SCL', dnp=True)
         t.add('R0402', '10k', v5, p + '_SDA', dnp=True)
@@ -309,10 +337,11 @@ def build():
     mcu_sheet()
     input_sheet('L')
     tree_sheet('L')
-    core_sheet()
-    output_sheet()
+    core = core_sheet(diagnostic=True)
+    output_sheet(diagnostic=True)
     tree_sheet('R')
     input_sheet('R')
+    diagnostics(core)
 
 
 if __name__ == '__main__':

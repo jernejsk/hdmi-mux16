@@ -9,8 +9,8 @@ Source of truth: `gen/main_sch.py` (MCU sheet). MCU: STM32G071CBT6 (LQFP-48), 3.
 | 1 | PC13 | EXP_INT_R | in | INT# of the right TCA9535 (0x21), open drain, active low | 10k pull-up |
 | 2 | PC14 | BTN_NEXT | in | Button NEXT (SW1) to GND, active low | 10k pull-up |
 | 3 | PC15 | BTN_OUT | in | Button OUT (SW2) to GND, active low | 10k pull-up |
-| 8 | PF0 | OUT_HPD_A | in | OUT-A sink HPD through 5k1/15k divider (5 V → 3.73 V) | 15k pull-down |
-| 9 | PF1 | OUT_HPD_B | in | OUT-B sink HPD, same divider | 15k pull-down |
+| 8 | PF0 | OUT_HPD_A | in | OUT-A sink HPD through 51k/150k divider (5 V → 3.73 V) | 150k pull-down |
+| 9 | PF1 | OUT_HPD_B | in | OUT-B sink HPD, same divider | 150k pull-down |
 | 10 | PF2 | NRST | — | Reset: SW3, SWD headers, FT231XS CBUS0 through Q2 | 10k pull-up, 100n |
 | 11 | PA0 | SEL_L0 | out | Left tree level 1 (M1L0..3 SEL) | 10k pull-up |
 | 12 | PA1 | SEL_L1 | out | Left tree level 2 (M2L0..1 SEL) | 10k pull-up |
@@ -73,7 +73,7 @@ with SEL low. The other half's select lines are don't care; keep them static to 
 1. Set MUX_EN and DMX_EN low and assert HPD_KILL. Keep the tree disconnected
    for at least 100 ms before reconnecting. Set all select bits while isolated.
 2. Raise TDP_EN before accessing U16. Wait for I2C readiness with a bounded timeout.
-   With PD_EN asserted, set LANE_SWAP (0x0A bit 7), linear mode, path EQ and
+   With PD_EN asserted, clear LANE_SWAP (0x0A bit 7). Set linear mode, path EQ and
    LV snooping. Keep DDCBUF_EN (0x10 bit 0) clear. Verify configuration and
    clear PD_EN (0x09 bit 0) last. Repeat after any reset of U16.
 3. Check the selected OUT_HPD with DMX_EN low so the kill FET cannot load the sink.
@@ -106,13 +106,13 @@ LED_LATCH. In the byte for inputs 4k..4k+3:
 | --- | --- | --- |
 | 0x20 | TCA9535 U5, left | Port 0 = IN0_5VS..IN7_5VS (+5 V present, input). Port 1 = EXP_L_P10..17 to J7 (DNP 2x5) |
 | 0x21 | TCA9535 U27, right | Port 0 = IN8_5VS..IN15_5VS. Port 1 = EXP_R_P10..17 to J8 |
-| 0x5C | TDP0604 U16 | MODE floating = I2C mode. Set LANE_SWAP (reg 0x0A bit 7), linear mode and EQ at init |
+| 0x5C | TDP0604 U16 | MODE floating = I2C mode. Keep LANE_SWAP clear, configure linear mode and EQ |
 
 The `INn_5VS` inputs come from a 100k/150k divider on the source's +5 V (3.0 V for 5 V present). A
 TCA9535 change raises EXP_INT_L/R; read the port to clear it.
 
-The TDP0604 inputs are wired lane-swapped (MUX CK → IN_D2 … MUX D2 → IN_CLK) and every lane crosses
-P/N once in layout; LANE_SWAP must be set before enabling the outputs or the sink sees no clock.
+U16 uses normal lane order on both interfaces. Never set LANE_SWAP on rev B.
+See [J9 bench configuration](main-bringup.md) for masked writes and checks.
 
 ## USB-UART (FT231XS)
 
@@ -132,3 +132,5 @@ USART1 at 115200 8N1 to the host through the FT231XS. EEPROM settings (program w
 | J4 | JST-SH 3-pin (Raspberry Pi debug) | 1 SWCLK, 2 GND, 3 SWDIO |
 | J5 | 1x6 2.54 mm, DNP | 1 +3V3, 2 SWDIO, 3 SWCLK, 4 NRST, 5 GND, 6 USART1_TX |
 | J6 | 1x6 2.54 mm, DNP | 1-4 SPARE0-3, 5 +3V3, 6 GND |
+
+J9 is the [rev B bench header](main-bringup.md#j9). Hold NRST low during external control.

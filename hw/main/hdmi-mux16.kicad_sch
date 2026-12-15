@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "HDMI-MUX16 16:2 HDMI 2.0 switch")
-		(rev "A")
+		(rev "B")
 		(company "HDMI-MUX16")
 	)
 	(lib_symbols)

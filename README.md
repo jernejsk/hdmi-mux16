@@ -1,5 +1,8 @@
 # HDMI-MUX16
 
+**Main rev B pilot** — [bring-up, simulation limits and acceptance tests](docs/main-bringup.md).
+Do not order the archived rev A boards. Their redriver channel mapping is incorrect.
+
 Passive 16-input, 2-output HDMI 2.0 switch for a board farm: a TS3DV642 mux tree, a TDP0604 linear
 redriver and a TS3DV642 output demux, controlled by an STM32G071 behind an FT231XS USB-UART.
 
@@ -23,7 +26,9 @@ redriver and a TS3DV642 output demux, controlled by an STM32G071 behind an FT231
 Needs KiCad 10 (`kicad-cli`, `pcbnew` Python module), numpy, Pillow and a C compiler (`cc`: the
 router builds `gen/grt.c` into `hw/<board>/build/`).
 
-Main board:
+Use the committed routed board for the pilot. Regenerating placement or routing overwrites
+the reviewed copper. The router is heuristic and may need manual routing to finish.
+Run the checks and export again after any changes.
 
 ```
 python3 gen/mkfp.py            # project footprints (only after a footprint change)
@@ -32,11 +37,15 @@ python3 gen/main_pcb.py        # placement, TMDS routing, escapes, GND vias, pla
 python3 gen/main_route.py      # everything else (gen/grouter.py, takes a while)
 python3 gen/main_finish.py     # silkscreen, outer pours, GND stitching
 python3 gen/drcfilter.py hw/main/hdmi-mux16.kicad_pcb
+python3 gen/check_ground.py    # retest without outer ground pours
 python3 gen/jlc_rot.py         # CPL rotations against JLCPCB's footprints (both boards)
+python3 gen/qualify.py         # routed lengths, lane mapping and models (needs ngspice)
+python3 -m unittest discover -s bench
 python3 gen/fab.py             # fab/main/
+python3 gen/check_release.py   # audit BOM, placements and Gerber zip
 ```
 
-Phase 0 board (run `gen/main_pcb.py` first: it reuses the main board's TMDS routing code and length
+Archived Phase 0 recipe, unqualified with the current generators (run `gen/main_pcb.py` first: it reuses the main board's TMDS routing code and length
 compensation):
 
 ```

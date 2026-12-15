@@ -18,7 +18,7 @@ from pcbbase import IN2, MM, Pcb  # noqa: E402
 from place import CLR, HOLE_PITCH, R, VIA_D, Grid, _dilate, init_grid, is_tmds, net_owner, pad_rect  # noqa: E402
 from project import write_project  # noqa: E402
 
-REV, DATE = 'A', '2026-12'
+REV, DATE = 'B', '2026-12'
 STITCH = 5.0          # GND stitching pitch along TMDS and the board edge
 TMDS_POUR = 0.5       # F.Cu pour clearance (spec: other copper >= 0.5 mm from a TMDS pair)
 CTRL = (W / 2 - 18.0, 138.0, W / 2 + 18.0, 170.0)   # control region: +3V3 island on In2
@@ -159,6 +159,18 @@ def silkscreen(pcb):
     px, py = pcb.pad(ref, '1')
     if not sk.text('1', px, py - 2.3, 1.0, radius=1.0):
         sk.miss.append('pin 1 of ' + ref)
+    x, y = pcb.pad('J9', '1')
+    sk.text('J9 1', x, y - 2.6, 0.9, radius=3)
+    # Back view, switch labels beside their physical pins.
+    for i, label in enumerate(('GND', 'RST', 'SCL', 'SDA', 'TDP', 'KILL',
+                               'MUX', 'DMX', 'OUT', 'GND', 'RD+', '3V3'), 1):
+        px, py = pcb.pad('J9', str(i))
+        sk.text(label, px + (3.4 if i % 2 == 0 else -3.4), py, 0.85,
+                layer=pcbnew.B_SilkS, free=False)
+    for i, label in enumerate(('HI', 'HO', 'G', 'C', 'D', 'G', 'C', 'D', 'G',
+                                'C', 'D', 'G', 'C', 'D', 'G'), 22):
+        px, py = pcb.pad('TP%d' % i, '1')
+        sk.text(label, px, py, 0.7, radius=2.2)
     sk.text('HDMI-MUX16', W / 2, 126.0, 2.5, radius=8)
     sk.text('rev %s  %s' % (REV, DATE), W / 2, 129.5, 1.2, radius=8)
     sk.text('HDMI-MUX16 rev %s' % REV, W / 2, H / 2, 3.0, layer=pcbnew.B_SilkS, free=False)

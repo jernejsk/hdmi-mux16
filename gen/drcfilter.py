@@ -7,6 +7,8 @@ import collections
 import json
 import os
 import re
+import shutil
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
@@ -21,6 +23,22 @@ with tempfile.NamedTemporaryFile(suffix='.json') as t:
     subprocess.run(['kicad-cli', 'pcb', 'drc', '--schematic-parity', '--severity-error', '--format', 'json', '-o', t.name, pcb],
                    check=True, stdout=subprocess.DEVNULL)
     d = json.load(open(t.name))
+# A stricter custom clearance replaces KiCad's default clearance on
+# the same pair of items. Masking the custom result can therefore hide
+# a real manufacturing error even inside an exempt pin field. Check
+# default clearances separately without editing the project.
+with tempfile.TemporaryDirectory() as work:
+    src = Path(pcb).resolve()
+    tmp = Path(work) / src.name
+    shutil.copyfile(src, tmp)
+    shutil.copyfile(src.with_suffix('.kicad_pro'), tmp.with_suffix('.kicad_pro'))
+    report = tmp.with_suffix('.json')
+    subprocess.run(['kicad-cli', 'pcb', 'drc', '--severity-error', '--format', 'json',
+                    '-o', str(report), str(tmp)], check=True, stdout=subprocess.DEVNULL)
+    base = json.loads(report.read_text())
+# Keep every base error, plus any distinct project-specific checks.
+seen = {json.dumps(v, sort_keys=True) for v in d['violations']}
+d['violations'].extend(v for v in base['violations'] if json.dumps(v, sort_keys=True) not in seen)
 ref_re = re.compile(r'(?: of |Footprint )([A-Z#]+\d+)')
 out = []
 for v in d['violations']:
