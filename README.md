@@ -67,6 +67,22 @@ cp hw/main/hdmi-mux16.kicad_pro "$work/adc/"
 python3 gen/revb_hpd.py "$work/hdmi-mux16.kicad_pcb" "$work/adc/hdmi-mux16.kicad_pcb"
 ```
 
+### Replay the final pilot edits
+
+For the reviewed HPD, DDC and return-via changes, start from the routed
+ADC revision. The CSV records each removed and added track or via in nm.
+The script also replaces the two snoop FETs, updates R82 and refills the zones.
+
+```sh
+work=$(mktemp -d)
+git show a66c5b01c2af:hw/main/hdmi-mux16.kicad_pcb > "$work/hdmi-mux16.kicad_pcb"
+cp hw/main/hdmi-mux16.kicad_pro "$work/"
+python3 gen/pilot.py "$work/hdmi-mux16.kicad_pcb" hw/main/hdmi-mux16.kicad_sch
+```
+
+See [the crossover study](docs/crossover.md) for the openEMS comparison
+and the 3,072 channel tolerance cases.
+
 ### Generate a new layout
 
 Run only in a separate working copy. These steps overwrite the reviewed

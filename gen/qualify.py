@@ -117,6 +117,8 @@ def reference_planes():
     require(len(transitions) == 16 and returns, 'Missing crossover vias')
     rows = [(n, x, y, round(min(math.dist((x, y), g) for g in returns), 3))
             for n, x, y in sorted(transitions)]
+    require(max(r[-1] for r in rows) <= 1.10, 'Return via beyond 1.10 mm')
+    require(sum(r[-1] <= .71 for r in rows) >= 6, 'Missing close inter-pair returns')
     webs = list(plane_webs(board))
     save('webs', ['layer', 'bank', 'x_mm', 'y_mm', 'continuous_120um'], webs)
     for layer in (pcbnew.In1_Cu, pcbnew.In2_Cu):
@@ -181,39 +183,113 @@ def power_paths():
 
 
 def ddc():
-    # One line with four tree switches and one output switch. Release a sink ACK.
-    # Total C includes cabling and pads. Place half at the ends and half in the tree.
+    # R140/R141 feed receive-only Schmitt inputs. The LV output is modelled
+    # with a 50 ohm driver and a 10k pull-up. Check the incoming threshold
+    # separately so the output model cannot conceal an invalid low.
+    require(
+        pads['U30']
+        == {'1': 'TAP_SCL', '2': 'GND', '3': 'TAP_SDA', '4': 'RD_LVSDA', '5': '+3V3', '6': 'RD_LVSCL'},
+        'Snoop buffer mapping',
+    )
+    for ref, sig in [('R85', 'SCL'), ('R86', 'SDA')]:
+        require(pads[ref] == {'1': 'GND', '2': 'TAP_' + sig}, ref)
+        require(board.FindFootprintByReference(ref).GetValue() == '220k', ref)
     rows = []
     for pull in (1500, 2000):
         for ron in (6, 9.5):
             for cap in (150, 300, 500, 700, 900):
-                deck = ['DDC release', 'Vio io 0 3.3', 'Rlv io lv 10k', 'Clv lv 0 15p',
-                        'Bctl gate 0 v=3.3-v(n4)',
-                        'Spass lv n4 gate 0 pass', '.model pass sw(ron=8 roff=1e12 vt=1.5 vh=0.02)', 'Vcc v 0 5', f'Rsrc v n0 {pull}', 'Rmon v n5 47k',
-                        'Vctl en 0 pulse(5 0 2u 1n 1n 10u 20u)', 'Sack n5 0 en 0 sw',
-                        '.model sw sw(ron=100 roff=1e12 vt=2.5 vh=0.1)']
-                for i in range(6):
-                    deck.append(f'C{i} n{i} 0 {cap / (4 if i in (0, 5) else 8)}p')
-                    if i:
-                        deck.append(f'R{i} n{i-1} n{i} {ron}')
-                deck += ['.tran 2n 10u', '.measure tran low FIND v(n0) AT=1u',
-                         '.measure tran tap FIND v(lv) AT=1u']
-                for i in (0, 5):
-                    deck.append(f'.measure tran tr{i} TRIG v(n{i}) VAL=1.5 RISE=1 TARG v(n{i}) VAL=3.5 RISE=1')
-                deck.append('.end')
-                f = out / f'ddc-{pull}-{ron}-{cap}.cir'
-                f.write_text('\n'.join(deck) + '\n')
-                log = subprocess.check_output(['ngspice', '-b', str(f)], text=True)
-                values = dict(re.findall(r'^(low|tap|tr0|tr5)\s+=\s+([-+.\de]+)', log, re.M))
-                tr = max(float(values[k]) for k in ('tr0', 'tr5')) * 1e6
-                rows.append([pull, ron, cap, round(tr, 4), values['low'], values['tap'], tr <= 1])
-    save('ddc', ['pull_ohm', 'switch_ohm', 'total_pF', 'rise_us', 'source_low_V', 'snoop_low_V', 'rise_ok'], rows)
-    for pull in (1500, 2000):
-        print('DDC %d ohm, 9.5 ohm/switch (pF, us, tap V):' % pull,
-              [(r[2], r[3], round(float(r[5]), 3)) for r in rows if r[:2] == [pull, 9.5]])
+                for ack in (100, 150):
+                    for extra in (None, 10000, 4700):
+                        deck = [
+                            'DDC release',
+                            'Vio io 0 3.3',
+                            'Rlv io lv 10k',
+                            'Clv lv 0 15p',
+                            'Rbias n4 0 220k',
+                            'Ctap n4 0 8p',
+                            'Rdriver buf lv 50',
+                            'Bbuf buf 0 v=3.3*(v(n4)>2.1)',
+                            'Vcc v 0 5',
+                            f'Rsrc v n0 {pull}',
+                            'Rmon v n5 47k',
+                            'Vctl en 0 pulse(5 0 2u 1n 1n 10u 20u)',
+                            'Sack n5 0 en 0 sw',
+                            f'.model sw sw(ron={ack} roff=1e12 vt=2.5 vh=0.1)',
+                        ]
+                        if extra:
+                            deck.append(f'Rextra v n5 {extra}')
+                        for i in range(6):
+                            deck.append(f'C{i} n{i} 0 {cap / (4 if i in (0, 5) else 8)}p')
+                            if i:
+                                deck.append(f'R{i} n{i-1} n{i} {ron}')
+                        deck += [
+                            '.tran 2n 10u',
+                            '.measure tran low FIND v(n0) AT=1u',
+                            '.measure tran sink FIND v(n5) AT=1u',
+                            '.measure tran tap FIND v(n4) AT=1u',
+                            '.measure tran lvlow FIND v(lv) AT=1u',
+                            '.measure tran lvhigh FIND v(lv) AT=9u',
+                        ]
+                        for i in (0, 5):
+                            deck.append(
+                                f'.measure tran tr{i} TRIG v(n{i}) VAL=1.5 RISE=1 TARG v(n{i}) VAL=3.5 RISE=1'
+                            )
+                        f = out / f'ddc-{pull}-{ron}-{cap}-{ack}-{extra}.cir'
+                        f.write_text('\n'.join(deck + ['.end', '']))
+                        log = subprocess.check_output(['ngspice', '-b', str(f)], text=True)
+                        v = {
+                            k: float(n)
+                            for k, n in re.findall(
+                                r'^(low|sink|tap|lvlow|lvhigh|tr0|tr5)\s+=\s+([-+.\de]+)', log, re.M
+                            )
+                        }
+                        tr = max(v['tr0'], v['tr5']) * 1e6
+                        valid = v['tap'] <= 0.8 and v['lvlow'] <= 0.3 and v['lvhigh'] >= 2.1
+                        require(valid, 'Snoop input/output levels')
+                        if cap <= 500:
+                            require(tr <= 1, '500 pF DDC rise')
+                        sink_ma = 1000 * v['sink'] / ack
+                        rows.append(
+                            [
+                                pull,
+                                ron,
+                                cap,
+                                ack,
+                                extra or 0,
+                                round(sink_ma, 3),
+                                round(tr, 4),
+                                v['low'],
+                                v['tap'],
+                                v['lvlow'],
+                                v['lvhigh'],
+                                tr <= 1,
+                                valid,
+                            ]
+                        )
+    save(
+        'ddc',
+        [
+            'pull_ohm',
+            'switch_ohm',
+            'total_pF',
+            'ack_ohm',
+            'extra_pull_ohm',
+            'sink_mA',
+            'rise_us',
+            'source_low_V',
+            'buffer_input_V',
+            'snoop_low_V',
+            'snoop_high_V',
+            'rise_ok',
+            'snoop_ok',
+        ],
+        rows,
+    )
+    print('DDC snoop levels passed', len(rows), 'cases, rise > 1 us in', sum(not r[-2] for r in rows))
 
 
 def hpd():
+    require(board.FindFootprintByReference('R82').GetValue() == '4k7', 'HPD series value')
     for pin, net in zip(('22', '23', '8', '9'), ('OUT_HPD_A', 'OUT_HPD_B', 'SPARE0', 'SPARE1')):
         require(pads['U4'][pin] == net, 'Wrong U4 pin for ' + net)
     rows = []
@@ -223,28 +299,57 @@ def hpd():
         for source in (10, 1000, 2000, 4700):
             for mode in ('isolated', 'killed', 'released'):
                 rd = 110000 if mode == 'released' else 1
-                branch = 1e12 if mode == 'isolated' else 9.5 + 10000 + rd
+                branch = 1e12 if mode == 'isolated' else 9.5 + 4700 + rd
                 jack = voltage / (1 + source / 164000 + source / branch)
                 ic = jack * rd / branch
+                # Include resistor corners at the redriver. The kill current
+                # is bounded by the minimum series resistance alone.
+                weak = 9.5 + 4747 + rd
+                ic_min = (voltage - 1e-6 * source) * rd / (weak * (1 + source / 162360) + source)
+                kill_ma = voltage * 1000 / 4653 if mode == 'killed' else 0
                 samples = []
                 for upper in (81180, 82820):
                     for lower in (81180, 82820):
                         r = upper + source * branch / (source + branch)
                         v = voltage * branch / (source + branch) * lower / (r + lower)
                         require(r * lower / (r + lower) < 50000, "ADC source impedance")
-                        err = .025 + 1e-6 * r * lower / (r + lower)
+                        err = 0.025 + 1e-6 * r * lower / (r + lower)
                         samples.extend((v - err, v + err))
                 lo, hi = min(samples), max(samples)
                 require(hi < 3.0, 'ADC headroom')
-                if voltage <= .8:
-                    require(hi < .65, 'HPD low threshold')
+                if voltage <= 0.8:
+                    require(hi < 0.65, 'HPD low threshold')
                 elif mode != 'killed':
-                    require(lo > .90, 'HPD high threshold')
-                ok = 2.0 <= ic if voltage >= 2.4 and mode == 'released' else ic <= .8
+                    require(lo > 0.90, 'HPD high threshold')
+                ok = 2.0 <= ic_min if voltage >= 2.4 and mode == 'released' else ic <= 0.8
                 require(ok, 'Redriver HPD threshold')
-                rows.append([voltage, source, mode, *[round(v, 4) for v in (jack, jack/2, lo, hi, ic)], ok])
-    save('hpd', ['V', 'source_ohm', 'mode', 'jack_V', 'adc_V', 'adc_min_V', 'adc_max_V',
-                 'ic_V', 'ic_ok'], rows)
+                rows.append(
+                    [
+                        voltage,
+                        source,
+                        mode,
+                        *[round(v, 4) for v in (jack, jack / 2, lo, hi, ic, kill_ma)],
+                        round(ic_min, 4) if mode == 'released' else '',
+                        ok,
+                    ]
+                )
+    save(
+        'hpd',
+        [
+            'V',
+            'source_ohm',
+            'mode',
+            'jack_V',
+            'adc_V',
+            'adc_min_V',
+            'adc_max_V',
+            'ic_V',
+            'kill_bound_mA',
+            'released_min_V',
+            'ic_ok',
+        ],
+        rows,
+    )
     print('HPD ADC and nominal redriver thresholds passed', len(rows), 'cases')
 
 

@@ -125,17 +125,28 @@ def core_sheet(straps=(), diagnostic=False):
     # HPD kill: one FET holds HPD_IN low -> HPD low to every DUT + TDP0604 power-down (terminations off)
     c.part(s, 'NFET', '2N7002', (91.44, 190.5), {'1': 'HPD_KILL', '2': 'GND', '3': 'RD_HPDIN'},
            fields={'Function': 'HPD kill'})
-    # DDC snoop: pass FETs keep the 5 V DDC bus off the 3.3 V-only LV_DDC pins
-    c.part(s, 'NFET', '2N7002', (152.4, 190.5), {'1': '+3V3', '2': 'RD_LVSCL', '3': 'TAP_SCL' if diagnostic else 'MUX_SCL'},
-           fields={'Function': 'DDC snoop SCL'})
-    c.part(s, 'NFET', '2N7002', (213.36, 190.5), {'1': '+3V3', '2': 'RD_LVSDA', '3': 'TAP_SDA' if diagnostic else 'MUX_SDA'},
-           fields={'Function': 'DDC snoop SDA'})
+    if diagnostic:
+        # Parallel, receive-only translation. Leave the bidirectional 5 V path intact.
+        for unit, x, pins in [(1, 152.4, {'1':'TAP_SCL', '6':'RD_LVSCL'}),
+                              (2, 213.36, {'3':'TAP_SDA', '4':'RD_LVSDA'}),
+                              (3, 269.24, {'2':'GND', '5':'+3V3'})]:
+            c.part(s, 'SCHMITT', 'SN74LVC2G17', (x,190.5), pins, ref='U30', unit=unit)
+        c.part(s, 'C0402', '100n', (304.8,190.5), {'1':'+3V3','2':'GND'}, ref='C200')
+    else:
+        # DDC snoop: pass FETs keep the 5 V DDC bus off the 3.3 V-only LV_DDC pins
+        c.part(s, 'NFET', '2N7002', (152.4, 190.5), {'1': '+3V3', '2': 'RD_LVSCL', '3': 'MUX_SCL'},
+               fields={'Function': 'DDC snoop SCL'})
+        c.part(s, 'NFET', '2N7002', (213.36, 190.5), {'1': '+3V3', '2': 'RD_LVSDA', '3': 'MUX_SDA'},
+               fields={'Function': 'DDC snoop SDA'})
     t = c.table(s, 40.64, 226.06, rows=7, colw=55.88)
-    t.add('R0402', '10k', 'DMX_HPD', 'RD_HPDIN')
+    t.add('R0402', '4k7' if diagnostic else '10k', 'DMX_HPD', 'RD_HPDIN')
     t.add('R0402', '220k', 'MUX_HPD', 'GND')
     t.add('R0402', '20k', 'RD_MODE', 'GND', dnp=True)
-    t.add('R0402', '10k', '+3V3', 'RD_LVSCL', dnp=True)
-    t.add('R0402', '10k', '+3V3', 'RD_LVSDA', dnp=True)
+    for sig in ('SCL','SDA'):
+        if diagnostic:
+            t.add('R0402', '220k', 'GND', 'TAP_'+sig)
+        else:
+            t.add('R0402', '10k', '+3V3', 'RD_LV'+sig, dnp=True)
     t.skip(2)
     for k in range(4):
         t.add('C0402', '100n', rail, 'GND')            # TDP0604 VCC pins

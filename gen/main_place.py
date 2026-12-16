@@ -199,7 +199,7 @@ def place_core(pl):
     l4x, l4y = pcb.pos(pcb.mux('MUX'))
     dx, dy = pcb.pos(pcb.mux('RD'))
     c = by_sheet(pcb, '/Core/')
-    caps = [r for r in c if r.startswith('C')]
+    caps = [r for r in c if r.startswith('C') and r != 'C200']
     spots = {caps[0]: (tx - 5.0, ty - 1.0), caps[1]: (tx - 5.0, ty + 1.0), caps[2]: (tx + 5.2, ty - 1.0),
              caps[3]: (tx + 5.2, ty + 1.0), caps[4]: (tx - 6.5, ty), caps[5]: (tx - 8.0, ty),
              caps[6]: (tx + 6.8, ty), caps[7]: (l4x - 6.0, l4y - 2.5), caps[8]: (dx - 6.0, dy + 2.0),
@@ -208,15 +208,14 @@ def place_core(pl):
         # 0402 pad 1 (+3V3) faces the TDP0604 when there is room: rotation 180 left of it, 0 right
         pl.place(ref, x, y, rots=(180, 90) if x < tx else (0, 90), radius=6)
     q3 = comp_on(pcb, 'HPD_KILL', '1', '2N7002')
-    q4 = comp_on(pcb, 'RD_LVSCL', '2')
-    q5 = comp_on(pcb, 'RD_LVSDA', '2')
+    buffer, bypass = 'U30', 'C200'
     r82 = comp_on(pcb, 'DMX_HPD', '1')
     r83 = comp_on(pcb, 'MUX_HPD', '1', '220k')
     r84 = comp_on(pcb, 'RD_MODE', '1')
-    r85 = comp_on(pcb, 'RD_LVSCL', '2', '10k')
-    r86 = comp_on(pcb, 'RD_LVSDA', '2', '10k')
+    r85 = comp_on(pcb, 'TAP_SCL', '2', '220k')
+    r86 = comp_on(pcb, 'TAP_SDA', '2', '220k')
     for ref, (x, y), rots in ((q3, (tx + 6.0, ty - 5.0), (0, 90)), (r82, (dx + 6.0, dy + 4.0), (0, 90)),
-                              (q4, (tx + 8.5, ty - 2.0), (0, 90)), (q5, (tx + 8.5, ty + 2.5), (0, 90)),
+                              (buffer, (tx + 8.5, ty + 2.5), (180, 90)), (bypass, (tx + 7.5, ty + .2), (0, 90)),
                               (r85, (tx + 10.5, ty - 2.0), (90, 0)), (r86, (tx + 10.5, ty + 2.5), (90, 0)),
                               (r83, (tx - 6.0, ty + 4.5), (0, 90)), (r84, (tx + 6.0, ty + 4.5), (0, 90))):
         pl.place(ref, x, y, rots=rots, radius=6)

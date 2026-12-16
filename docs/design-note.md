@@ -89,9 +89,9 @@ rev A or set LANE_SWAP on rev B.**
   pair terminates with the correct polarity. B.Cu references In2 GND here.
 - The nominal bundle spacing does not apply to pad launches or the crossover.
   Return vias flank the crossover. The spec's 0.5 mm center distance is below
-  the 0.55 mm drill spacing limit for two 0.3 mm holes. The two central vias are
-  3.38 mm and 2.98 mm from their nearest ground vias. Verify the transition
-  and via discontinuities in the [pilot build](main-bringup.md).
+  the 0.55 mm drill spacing limit for two 0.3 mm holes. Three added inter-pair
+  ground vias reduce the worst center distance from 3.38 to 1.079 mm.
+  Verify the transition in the [pilot build](main-bringup.md).
 - **Inter-pair fans:** small lane fans on the M2 → M3 diagonals take up the length difference of
   the L3 → L4 turn.
 - **ESD:** flow-through TPD4E05U06 footprints sit inline at every connector. They are fitted on
@@ -101,16 +101,16 @@ rev A or set LANE_SWAP on rev B.**
 
 The original 0.2 mm clearance and 0.2 mm minimum zone width merged antipads
 across both via banks. Rev B now uses 0.155 mm clearance and 0.125 mm
-minimum zone width on L2 and L3. The RD_VCC escape moved 0.3475 mm toward
-U16. Four GND vias moved 0.09 mm outward to maintain 0.5 mm edge clearance.
-Two 45° bends on MUX_D2N and MUX_CKP moved 0.18 mm toward U16.
-The changes preserve the lengths of both conductors.
+minimum zone width on L2 and L3. The final pilot shifts the transition 0.31 mm
+toward U15 and adds a locked GND via between each pair of lanes on the
+row, 0.5025 mm toward U16. Check the three stitches at 0.18 mm copper
+clearance to TMDS. Keep other GND copper at the usual clearance outside
+pin fields. The outer pours clear pads to avoid incomplete thermal spokes.
+Independent connections to inner ground must pass `gen/check_ground.py`.
 
 [Filled-plane samples](qualification/webs.csv) check a 0.12 mm strip on a
 10 µm grid across each inter-pair gap. Both planes have all three column
-and all three row bridges. MUX_HPD and RD_MODE now escape 0.3475 mm
-closer to U16 and 0.075 mm toward the center, preserving the MODE strap and clearing the return paths.
-The via model omits the planes. Check CAM artwork, then test on hardware.
+and all three row bridges. Check CAM artwork, then test on hardware.
 
 ## Layout rules and how they are enforced
 
@@ -121,9 +121,9 @@ The via model omits the planes. Check CAM artwork, then test on hardware.
 - **Router** (`gen/grouter.py`): a 0.05 mm grid on L1, L4 and selected L3 areas with A* search, rip-up and reroute.
   Freerouting did not finish either board: after several passes, about 40 % of the connections were
   still open.
-  - TMDS copper is fixed. Nothing comes within 0.5 mm of a TMDS track or via, DDC / HPD / CEC
-    not within 1.0 mm, on either layer. Other nets pay a cost for the band up to 1.5 mm.
-  - The only exception is pads of TMDS parts that lie inside that zone: the rule is waived inside
+  - TMDS copper is fixed. Keep routed signals at least 0.5 mm from a TMDS track or via, DDC / HPD / CEC
+    at least 1.0 mm away, on either layer. Other nets pay a cost for the band up to 1.5 mm.
+  - A separate exception covers pads of TMDS parts that lie inside that zone: the rule is waived inside
     the 2 mm pin field, so their escapes can leave between the pairs.
   - The grid router excludes new vias within 1 mm of TMDS copper. Scripted launches,
     thermal vias and GND stitching are checked separately. L2 stays GND. L3 signal
@@ -137,7 +137,7 @@ The via model omits the planes. Check CAM artwork, then test on hardware.
 - **DRC custom rules** (`hw/main/hdmi-mux16.kicad_dru`): TMDS to other copper ≥ 0.5 mm, TMDS to
   DDC/HPD/CEC ≥ 1.0 mm, on both outer layers. KiCad cannot express the pin-field exemption, so `gen/drcfilter.py`
   checks track and via hits with `gen/tmdscheck.py` on both layers, keeps zone violations
-  and exempts only copper within 2 mm of a TMDS pad of a mux, the redriver, an ESD part or a
+  and handles the three return stitches above plus copper within 2 mm of a TMDS pad of a mux, the redriver, an ESD part or a
   connector (the pin field, where escapes must start between pairs). Both GND pours use 0.5 mm clearance.
 - **GND stitching:**
   - A ring of vias 0.75-1.15 mm outside the TMDS copper, at roughly 4-5 mm spacing, along both
@@ -196,11 +196,12 @@ The archived Phase 0 board retains its original resistor values. The following a
   [TS3DV642](https://www.ti.com/lit/ds/symlink/ts3dv642.pdf) EN input gives
   0.15 V across 1 kΩ for 15 devices versus 1.5 V across 10 kΩ. Check below
   0.5 V during reset and rail ramps. The driver supplies about 3.3 mA when on.
-- Main R82 limits kill current to about 0.5 mA at 5 V.
-  With the [TDP0604](https://www.ti.com/lit/ds/symlink/tdp0604.pdf) minimum
-  110 kΩ HPD_IN pull-down, 10 kΩ series gives 2.2 V from a stiff 2.4 V source.
-  Verify at least 2.0 V at the IC when released. Keep LV snoop pull-ups DNP
-  because the device includes pull-ups to VIO.
+- Main R82 is 4.7 kΩ. With a 110 kΩ HPD_IN pull-down and 2.4 V through
+  4.7 kΩ the model gives 2.15 V released. Verify at least 2.0 V at U16.
+  A stiff 5.3 V source can deliver up to 1.14 mA through R82 during kill.
+  Isolate the demux before asserting kill and verify sink loading.
+- U30 translates the parallel DDC taps to 3.3 V. R85/R86 bias its inputs
+  low when disconnected. C200 bypasses its supply. See the [DDC limits](main-bringup.md#ddc-and-hpd).
 - R88/R89 and R94/R95 each form an 82 kΩ / 82 kΩ divider.
   See the ADC requirements below. J6 pins 1 and 2 now use PF0 and PF1.
 

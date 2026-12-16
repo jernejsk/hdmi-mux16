@@ -27,6 +27,7 @@ PARTS = {
     '74HC595': ('74xx:74HC595', 'Package_SO:TSSOP-16_4.4x5mm_P0.65mm', 'U'),
     'USBLC6': ('Power_Protection:USBLC6-2SC6', 'Package_TO_SOT_SMD:SOT-23-6', 'U'),
     'SMBJ': ('Device:D_Zener', 'Diode_SMD:D_SMB', 'D'),
+    'SCHMITT': ('74xGxx:74LVC2G17', 'Package_TO_SOT_SMD:SOT-363_SC-70-6', 'U'),
     'NFET': ('Transistor_FET:2N7002', 'Package_TO_SOT_SMD:SOT-23', 'Q'),
     'PFET_SO8': ('Transistor_FET:IRF7404', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'Q'),
     # connectors / electromechanical
@@ -89,6 +90,7 @@ VALUES = {
     ('74HC595', '74HC595'): ('C5948', '74HC595PW,118'),
     ('USBLC6', 'USBLC6-2SC6'): ('C2827654', 'USBLC6-2SC6'),
     ('SMBJ', 'SMBJ5.0A'): ('C113974', 'SMBJ5.0A'),
+    ('SCHMITT', 'SN74LVC2G17'): ('C50714', 'SN74LVC2G17DCKR'),
     ('NFET', '2N7002'): ('C8545', '2N7002'),
     ('PFET_SO8', 'AO4407A'): ('C2841482', 'AO4407A'),
     ('HDMI', 'HDMI_A'): ('C2858275', 'HDMI 19PIN 043'),

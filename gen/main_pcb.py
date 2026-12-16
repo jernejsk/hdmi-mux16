@@ -458,7 +458,7 @@ def route_l4_tdp(pcb, report):
     xe, ye = centre(end)
     assert abs(xs - xe) < 1e-6
     d, pitch, sep = 3.48, 1.70, 0.72
-    ya = ys - 3.42
+    ya = ys - 3.11
     yb = ya - 2*d
     net = lambda l, p: 'MUX_%s%s' % (l, p)
     bd, _ = make_bundle([(xs, ys), (xs, ya)], start, net, LANES)
@@ -481,8 +481,8 @@ def route_l4_tdp(pcb, report):
     order = LANES[::-1]
     bd, _ = make_bundle([(xs, yb), (xs, ye)], mid, net, order)
     for cp, cn in bd.pairs:
-        cp.jog(0.35, cp.o - (sep - SEP)/2)
-        cn.jog(0.35, cn.o + (sep - SEP)/2)
+        cp.jog(0.66, cp.o - (sep - SEP)/2)
+        cn.jog(0.66, cn.o + (sep - SEP)/2)
     finish_end(bd, end, order, lead=TDP_LEAD, fan=True)
     for c in bd.conds():
         pts = c.points(bd.line)
@@ -496,6 +496,8 @@ def route_l4_tdp(pcb, report):
         report[c.net] += length(pts)
     for pin, a, b in (('11', 0, 1), ('14', 1, 2), ('17', 2, 3)):
         gap_escape(pcb, bd, tdp, pin, a, b, back=True, gap=1.16, dmin=1.90)
+    for shift in (-pitch, 0, pitch):
+        pcb.via('GND', xs + shift, yb - .5025)
     for side in (-1, 1):
         pcb.via('GND', xs + side * 3.82, yb - 0.58)
 

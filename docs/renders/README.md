@@ -8,7 +8,7 @@
 
 [![Underside showing copper routing and connector pins](underside.png)](underside.png)
 
-These views predate the U16 feed and ground-pour revision. Component placement is unchanged.
+These views predate the U16 supply, ground and DDC updates. See the [pilot top view](../../fab/main/render-top.png) for U30 and C200.
 Use the [fabrication plots](../../fab/main/gerbers/) to inspect current copper.
 
 These 1904 × 1432 perspective views use the routed rev B PCB. The sixteen

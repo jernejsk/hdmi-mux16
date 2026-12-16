@@ -5,6 +5,7 @@ python3 gen/tmdscheck.py <board.kicad_pcb> [-v]
 
 Rules (F.Cu and B.Cu, edge to edge, from a TMDS track or via to a track or via of another net):
   sideband (DDC / HPD / CEC)   >= 1.0 mm
+  three dedicated row return vias >= 0.18 mm
   any other net, GND included  >= 0.5 mm
 Copper within PIN_FIELD of a TMDS pad of a U, J or D part is exempt: escapes start there between the
 pairs. A track is checked piece by piece, so only its part inside the pin field is exempt.
@@ -63,6 +64,14 @@ def check_layer(b, layer):
         for i in range(int(min(ax, bx) // cell) - 1, int(max(ax, bx) // cell) + 2):
             for j in range(int(min(ay, by) // cell) - 1, int(max(ay, by) // cell) + 2):
                 buckets[(i, j)].append(k)
+    # Intentional reference stitches between adjacent pairs. Only the
+    # three locked GND vias on these bisectors have a reduced clearance.
+    stitches = set()
+    if any(t.GetNetname() == 'MUX_D0P' and t.Type() == pcbnew.PCB_VIA_T for t in b.GetTracks()):
+        from transition import banks
+        row, _ = banks(b)
+        for k in (1, 3, 5):
+            stitches.add((round((row[k][0]+row[k+1][0])/2, 4), round(row[k][1]-.5025, 4)))
     hits = []
     for t in b.GetTracks():
         net = t.GetNetname()
@@ -73,6 +82,8 @@ def check_layer(b, layer):
             pts = [(mm(t.GetPosition().x), mm(t.GetPosition().y))]
             hw = mm(t.GetWidth(layer)) / 2
             kind = 'via'
+            if net == 'GND' and t.IsLocked() and tuple(round(v, 4) for v in pts[0]) in stitches:
+                gap = .18
         else:
             ax, ay, bx, by = mm(t.GetStart().x), mm(t.GetStart().y), mm(t.GetEnd().x), mm(t.GetEnd().y)
             n = max(1, int(math.ceil(math.hypot(bx - ax, by - ay) / STEP)))

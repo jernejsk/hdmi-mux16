@@ -6,24 +6,25 @@ unit on the bench and leave the other DUTs unplugged until isolation is establis
 
 ## Release checks
 
-The 2026-12-16 checks used the routed KiCad 10 board. Run the validation commands
+The 2026-12-17 checks used the routed KiCad 10 board. Run the validation commands
 in the [README](../README.md) again after any changes.
 
 - ERC, schematic parity and manufacturing DRC passed at error severity.
-  There are zero open connections. A raw KiCad check also reports 499 custom
+  There are zero open connections. The 59 warnings cover 41 connector silk
+  edge clips and 18 silk overlaps with exposed copper. No thermal-relief
+  warnings remain. A raw KiCad check also reports 499 custom
   TMDS spacing hits. KiCad cannot express the 2 mm launch exception in these
-  rules. The separate spacing test found zero violations outside those fields.
+  rules or the three close GND stitches. The separate spacing test found zero remaining violations.
   A second DRC with only the base manufacturing rules checks the launches too.
-- The 143 warnings are 41 edge and 18 solder-mask clips on connector silk and
-  84 incomplete thermal reliefs on outer GND pours. With both outer pours
-  removed from a temporary board, KiCad still found zero open connections.
-  Inspect shell solder joints and confirm connector orientation at assembly.
-- L2 is the ground reference for top-layer TMDS. Eighteen nets use parts of
-  L3 for routing. The L3 area under the bottom crossover is reserved for GND.
-  The two central signal vias are 3.38 mm and 2.98 mm from ground vias. This
-  misses the 0.5 mm goal. The loss sweep cannot validate this return path.
-- JLCPCB reported sufficient inventory for two units across 43 BOM lines
-  on 2026-12-15. C3824239 was the only low-stock line at 15 pieces.
+- Outer GND fills clear pads and connect through stitches. Check ground
+  connectivity again with both outer pours removed. Inspect shell solder
+  joints and connector orientation at assembly.
+- L2 references top-layer TMDS. Nineteen nets use parts of L3 for routing.
+  L3 under the bottom crossover is reserved for GND. All 16 signal vias
+  have a return within 1.08 mm. Six are within 0.71 mm. Confirm the
+  [transition](crossover.md) on hardware.
+- JLCPCB reported sufficient inventory for two units across 44 BOM lines
+  on 2026-12-17. C3824239 was the only low-stock line at 15 pieces.
   Inventory is unreserved. Recheck before ordering.
 
 ## Assembly
@@ -78,8 +79,8 @@ The small C, D and G legends identify clock, data and ground. Use short ground s
 | OUT-B | TP34 (81,17) | TP35 (80,20) | TP36 |
 
 TP19 is MUX_EN, TP20 selects the half, TP21 is HPD_KILL. TP17/18 are the
-management bus. The two sides of the snoop FETs can be compared at R140/R141
-and the U16 side of the unpopulated R85/R86 respectively.
+management bus. Probe the inputs of U30 at R85/R86 and compare
+with its outputs at pins 6 (SCL) and 4 (SDA). Use low-capacitance probes.
 
 ## First link without MCU firmware
 
@@ -183,14 +184,14 @@ a mounted switch including pads, package, off-branch and adjacent geometry.
 
 | Effective capacitance per switch | Pre-redriver loss, typical R | Worst path at high R |
 | --- | --- | --- |
-| 0.50 pF | 4.44–5.25 dB | 6.06 dB |
+| 0.50 pF | 4.44–5.25 dB | 6.05 dB |
 | 0.85 pF | 6.81–8.55 dB | 9.20 dB |
-| 1.00 pF | 8.07–10.55 dB | 11.14 dB |
+| 1.00 pF | 8.07–10.54 dB | 11.14 dB |
 | 1.50 pF | 12.82–17.07 dB | 17.70 dB |
 
 At 0.85 pF and high R, adding two illustrative via models per conductor
 (0.6 nH/0.25 pF, 1.2 nH/0.5 pF or 1.6 nH/0.8 pF) with actual B.Cu lengths
-gives 9.14–9.27 dB maximum loss across the sweep. The output segment alone is
+gives 9.14–9.26 dB maximum loss across the sweep. The output segment alone is
 about 2.1 dB at that capacitance and high R before connector, ESD and cable loss.
 
 The [TDP0604](https://www.ti.com/lit/ds/symlink/tdp0604.pdf#page=54) specifies
@@ -202,29 +203,31 @@ response of the redriver. Verify with SCDC on IN0 first, then all paths.
 
 ### DDC and HPD
 
-ngspice releases a 100 Ω sink ACK through five switches and a distributed RC bus.
-The 47 kΩ sink and source pull-ups go to 5 V. The approximate snoop branch uses
-an 8 Ω pass switch, 10 kΩ internal pull-up and 15 pF local capacitance.
-The total capacitance below is a swept input including cabling, excluding that
-local 15 pF. Both ends are measured between 1.5 V and 3.5 V.
+The [120 ngspice cases](qualification/ddc.csv) release a 100 or 150 Ω
+ACK through five 6 or 9.5 Ω switches. The distributed 150–900 pF includes
+cabling. The 5 V pull-ups are 1.5 or 2 kΩ at the source and 47 kΩ at the
+sink. U30 adds an estimated 8 pF and a 220 kΩ bias on each tap. Its simplified
+50 Ω output drives 15 pF and a 10 kΩ pull-up to 3.3 V. Check the input low
+separately against the [Schmitt threshold](https://www.ti.com/lit/ds/symlink/sn74lvc2g17.pdf#page=5)
+and U16 low against [0.1 × VIO](https://www.ti.com/lit/ds/symlink/tdp0604.pdf#page=9).
 
-| Source pull-up | 300 pF | 500 pF | 700 pF | 900 pF | LV snoop low |
-| --- | --- | --- | --- | --- | --- |
-| 1.5 kΩ | 0.37 µs | 0.62 µs | 0.86 µs | 1.11 µs | 0.374 V |
-| 2 kΩ | 0.49 µs | 0.81 µs | 1.14 µs | 1.46 µs | 0.298 V |
+| Extra output pull-up | Max ACK current | Max U30 input low | Rises over 1 µs |
+| --- | --- | --- | --- |
+| None (as built) | 3.16 mA | 0.483 V | 12/40 |
+| 10 kΩ | 3.59 mA | 0.544 V | 4/40 |
+| 4.7 kΩ | 4.08 mA | 0.610 V | 4/40 |
 
-These rows use 9.5 Ω per switch, an estimate at ACK levels. The simulated low at the
-source is 0.486 V with 1.5 kΩ and 0.383 V with 2 kΩ. Measure both ends during
-a sink ACK. The CSV rise-time flag covers only the edge speed.
-The 1.5 kΩ snoop low exceeds the conservative 0.1 × VIO low threshold (0.33 V at 3.3 V) in
-[TI section 6.5](https://www.ti.com/lit/ds/symlink/tdp0604.pdf#page=9).
-Check the real sink's low voltage and SCDC snoop. Adding pull-ups may worsen
-low levels even when it improves rise time. Test cable capacitance first.
+All simulated snoop levels pass. Both bus ends rise from 1.5 to 3.5 V
+within 0.841 µs through 500 pF as built. Start there. Leave extra pull-ups
+unfitted. Above 500 pF shorten the cables first. Measure actual ACK lows at
+both ends and check SCDC writes and clock ratio changes on every route.
+The ideal buffer model omits propagation delay, hysteresis and noise.
+Keep DDCBUF_EN clear so U16 only listens.
 
 Test both ADC inputs using the [HPD thresholds](design-note.md#low-hpd-voltage).
 Apply 0, 0.8, 2.4, 3.3 and 5.3 V through 1 kΩ and 4.7 kΩ. Start with
 DMX_EN low. Confirm low and high readings, then select the port and release
 HPD_KILL. A 2.4 V source through 4.7 kΩ gives about 1.12 V at the ADC
-and 2.06 V at U16 with the nominal model. Probe U16 directly because
+and 2.15 V at U16 with the nominal model. Probe U16 directly because
 its remaining margin is small. Check both channels with the other port
 toggling and verify no backfeed with the board unpowered.

@@ -188,6 +188,7 @@ def docs(board):
 ASSEMBLY = {
     'main': """- Hand-soldered THT: 18 HDMI receptacle shell legs (4 each), barrel jack, USB-C shell pegs.
 - DNP (footprints only, not in the BOM): input TMDS ESD, debug/expansion headers J5-J9, EQ straps, DDC/CEC pull-ups.
+- Check U30 pin 1 in the preview (C50714, 180° library correction). Fit C200, R85/R86 and 4.7 kΩ R82.
 - Confirm U16 availability before ordering. Check R88, R89, R94 and R95 are all 82 kΩ (C4142).
   Verify the symmetric 0402 placement in the assembler preview.
 - Keep the 0.125 mm inner GND webs and 0.155 mm plane clearances. Review antipads before CAM edits.

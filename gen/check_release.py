@@ -58,6 +58,11 @@ for fp in board.GetFootprints():
           'Wrong placement rotation ' + r)
 check(bom == expected, 'BOM differs from PCB')
 check(set(bom) == cpl, 'BOM differs from CPL')
+check(bom['R82'][:2] == ('4k7', 'C25900'), 'Wrong HPD series resistor')
+check(bom['U30'][:2] == ('SN74LVC2G17', 'C50714'), 'Wrong snoop buffer')
+check(bom['C200'][0] == '100n', 'Missing snoop bypass')
+for r in ('R85', 'R86'):
+    check(bom[r][:2] == ('220k', 'C25767'), 'Wrong snoop bias ' + r)
 for r in ('R139', 'R140', 'R141'):
     check(bom[r][:2] == ('0R', 'C17168'), 'Missing production link ' + r)
 for r in ('R88', 'R94'):

@@ -4541,8 +4541,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a721c106-7739-5cc4-8081-e5698dbf89e2")
-		(property "Reference" "#PWR363"
+		(uuid "30f40b07-91bb-5310-9beb-ff775f281a5e")
+		(property "Reference" "#PWR365"
 			(at 45.72 119.38 0)
 			(effects
 				(font
@@ -4578,12 +4578,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7c2ca91a-d98b-5895-acbe-b45f07c07199")
+			(uuid "fcc77690-dfee-54a5-81fb-ebaf0b9d10b3")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR363")
+					(reference "#PWR365")
 					(unit 1)
 				)
 			)
@@ -4597,8 +4597,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e8bc3b81-2a2d-5b2e-bbe4-fd815caec426")
-		(property "Reference" "#PWR364"
+		(uuid "10c83932-5544-58da-b55b-d22d87239b44")
+		(property "Reference" "#PWR366"
 			(at 48.26 119.38 0)
 			(effects
 				(font
@@ -4634,12 +4634,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "352a994f-076b-59cc-bea0-5c6472b46e80")
+			(uuid "6f2676c1-66d3-51fc-a1ee-775bfc3576a1")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR364")
+					(reference "#PWR366")
 					(unit 1)
 				)
 			)
@@ -4653,8 +4653,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "30f40b07-91bb-5310-9beb-ff775f281a5e")
-		(property "Reference" "#PWR365"
+		(uuid "c9049cf8-af8e-5de6-a322-8a11952a39a2")
+		(property "Reference" "#PWR367"
 			(at 50.8 119.38 0)
 			(effects
 				(font
@@ -4690,12 +4690,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "fcc77690-dfee-54a5-81fb-ebaf0b9d10b3")
+			(uuid "2991b369-a5cc-5197-8b5f-62c7cce542d4")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR365")
+					(reference "#PWR367")
 					(unit 1)
 				)
 			)
@@ -4709,8 +4709,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "10c83932-5544-58da-b55b-d22d87239b44")
-		(property "Reference" "#PWR366"
+		(uuid "38bf96f9-1d78-5642-a5e0-057b619326ec")
+		(property "Reference" "#PWR368"
 			(at 53.34 119.38 0)
 			(effects
 				(font
@@ -4746,12 +4746,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6f2676c1-66d3-51fc-a1ee-775bfc3576a1")
+			(uuid "b994a999-7999-5280-ace3-74bd4d19ce7c")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR366")
+					(reference "#PWR368")
 					(unit 1)
 				)
 			)
@@ -4765,8 +4765,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c9049cf8-af8e-5de6-a322-8a11952a39a2")
-		(property "Reference" "#PWR367"
+		(uuid "683e329b-80cf-5239-8260-9339ffcbd7d9")
+		(property "Reference" "#PWR369"
 			(at 55.88 119.38 0)
 			(effects
 				(font
@@ -4802,12 +4802,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "2991b369-a5cc-5197-8b5f-62c7cce542d4")
+			(uuid "5c507815-52f3-59ce-be8c-42f817c77831")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR367")
+					(reference "#PWR369")
 					(unit 1)
 				)
 			)
@@ -4821,8 +4821,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "38bf96f9-1d78-5642-a5e0-057b619326ec")
-		(property "Reference" "#PWR368"
+		(uuid "a3eb77e0-8140-5cdf-8e50-239274e99b94")
+		(property "Reference" "#PWR370"
 			(at 58.42 119.38 0)
 			(effects
 				(font
@@ -4858,12 +4858,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b994a999-7999-5280-ace3-74bd4d19ce7c")
+			(uuid "254ebf78-6960-54a0-84c4-e9609e0fdc20")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR368")
+					(reference "#PWR370")
 					(unit 1)
 				)
 			)
@@ -5056,8 +5056,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "683e329b-80cf-5239-8260-9339ffcbd7d9")
-		(property "Reference" "#PWR369"
+		(uuid "4c7455fe-66f6-533d-9b36-7c9332b9231a")
+		(property "Reference" "#PWR371"
 			(at 127 81.28 0)
 			(effects
 				(font
@@ -5093,12 +5093,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5c507815-52f3-59ce-be8c-42f817c77831")
+			(uuid "1cb7c03d-e387-5f8a-98f4-f18fa7df55f8")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR369")
+					(reference "#PWR371")
 					(unit 1)
 				)
 			)
@@ -5112,8 +5112,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a3eb77e0-8140-5cdf-8e50-239274e99b94")
-		(property "Reference" "#PWR370"
+		(uuid "b37ad726-afe9-5b5b-8dd3-9aa09d2db29f")
+		(property "Reference" "#PWR372"
 			(at 129.54 81.28 0)
 			(effects
 				(font
@@ -5149,12 +5149,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "254ebf78-6960-54a0-84c4-e9609e0fdc20")
+			(uuid "3e447aac-3bc2-524d-8bc7-66ba2b971f60")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR370")
+					(reference "#PWR372")
 					(unit 1)
 				)
 			)
@@ -5336,8 +5336,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4c7455fe-66f6-533d-9b36-7c9332b9231a")
-		(property "Reference" "#PWR371"
+		(uuid "6858ca40-3412-5402-b473-0de26806da2c")
+		(property "Reference" "#PWR373"
 			(at 127 116.84 0)
 			(effects
 				(font
@@ -5373,12 +5373,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1cb7c03d-e387-5f8a-98f4-f18fa7df55f8")
+			(uuid "a2eb4ee4-bfdd-52b2-9814-67acc534f3a5")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR371")
+					(reference "#PWR373")
 					(unit 1)
 				)
 			)
@@ -5392,8 +5392,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b37ad726-afe9-5b5b-8dd3-9aa09d2db29f")
-		(property "Reference" "#PWR372"
+		(uuid "b910a88f-4aff-52fd-8fee-9358821c2d69")
+		(property "Reference" "#PWR374"
 			(at 129.54 116.84 0)
 			(effects
 				(font
@@ -5429,12 +5429,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3e447aac-3bc2-524d-8bc7-66ba2b971f60")
+			(uuid "2bdc7c1b-4e2a-5656-a250-22b8e84ddff4")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR372")
+					(reference "#PWR374")
 					(unit 1)
 				)
 			)
@@ -5543,8 +5543,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6858ca40-3412-5402-b473-0de26806da2c")
-		(property "Reference" "#PWR373"
+		(uuid "d16e3de2-32d3-57e7-81e5-2340632b2578")
+		(property "Reference" "#PWR375"
 			(at 134.62 144.78 0)
 			(effects
 				(font
@@ -5580,12 +5580,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a2eb4ee4-bfdd-52b2-9814-67acc534f3a5")
+			(uuid "0b266d63-4428-5d02-9be2-301b3541fed6")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR373")
+					(reference "#PWR375")
 					(unit 1)
 				)
 			)
@@ -5599,8 +5599,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b910a88f-4aff-52fd-8fee-9358821c2d69")
-		(property "Reference" "#PWR374"
+		(uuid "11a03317-bf4e-5a0c-bdf5-c770ba52acb5")
+		(property "Reference" "#PWR376"
 			(at 63.5 182.88 0)
 			(effects
 				(font
@@ -5636,12 +5636,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "2bdc7c1b-4e2a-5656-a250-22b8e84ddff4")
+			(uuid "a45347fa-9270-5891-9b61-17ddcfe432d8")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR374")
+					(reference "#PWR376")
 					(unit 1)
 				)
 			)
@@ -5655,8 +5655,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d16e3de2-32d3-57e7-81e5-2340632b2578")
-		(property "Reference" "#PWR375"
+		(uuid "94d0cacc-d0e7-54b3-98a7-67c51a6fe6bb")
+		(property "Reference" "#PWR377"
 			(at 81.28 187.96 0)
 			(effects
 				(font
@@ -5692,12 +5692,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0b266d63-4428-5d02-9be2-301b3541fed6")
+			(uuid "0fa2a19a-7451-55b2-979a-7597e02e4b70")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR375")
+					(reference "#PWR377")
 					(unit 1)
 				)
 			)
@@ -5786,8 +5786,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "11a03317-bf4e-5a0c-bdf5-c770ba52acb5")
-		(property "Reference" "#PWR376"
+		(uuid "061f9755-808f-537a-b08c-dcff7ceffac5")
+		(property "Reference" "#PWR378"
 			(at 33.02 210.82 0)
 			(effects
 				(font
@@ -5823,12 +5823,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a45347fa-9270-5891-9b61-17ddcfe432d8")
+			(uuid "33ffa396-2d58-5556-a1b4-979a538ff1e6")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR376")
+					(reference "#PWR378")
 					(unit 1)
 				)
 			)
@@ -5842,8 +5842,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "94d0cacc-d0e7-54b3-98a7-67c51a6fe6bb")
-		(property "Reference" "#PWR377"
+		(uuid "7ac44860-287a-5400-ad85-4d8e2cf25565")
+		(property "Reference" "#PWR379"
 			(at 27.94 218.44 0)
 			(effects
 				(font
@@ -5879,12 +5879,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0fa2a19a-7451-55b2-979a-7597e02e4b70")
+			(uuid "865c46ca-9a64-5b6a-9fce-6f5223594d69")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR377")
+					(reference "#PWR379")
 					(unit 1)
 				)
 			)
@@ -5898,8 +5898,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "061f9755-808f-537a-b08c-dcff7ceffac5")
-		(property "Reference" "#PWR378"
+		(uuid "f64b0ea1-b4a0-509c-ad50-8b3651c1c685")
+		(property "Reference" "#PWR380"
 			(at 33.02 218.44 0)
 			(effects
 				(font
@@ -5935,12 +5935,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "33ffa396-2d58-5556-a1b4-979a538ff1e6")
+			(uuid "a8e744c8-e1f9-5c6e-82fd-6c182dbc5b0e")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR378")
+					(reference "#PWR380")
 					(unit 1)
 				)
 			)
@@ -5965,8 +5965,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7ac44860-287a-5400-ad85-4d8e2cf25565")
-		(property "Reference" "#PWR379"
+		(uuid "892d3a24-34d8-5d27-9442-801cb961015f")
+		(property "Reference" "#PWR381"
 			(at 33.02 226.06 0)
 			(effects
 				(font
@@ -6002,12 +6002,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "865c46ca-9a64-5b6a-9fce-6f5223594d69")
+			(uuid "f374c981-00d2-5592-b863-48c04d636b15")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR379")
+					(reference "#PWR381")
 					(unit 1)
 				)
 			)
@@ -6084,8 +6084,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f64b0ea1-b4a0-509c-ad50-8b3651c1c685")
-		(property "Reference" "#PWR380"
+		(uuid "b4c4827c-46f8-58f9-a958-b12a156f0373")
+		(property "Reference" "#PWR382"
 			(at 33.02 241.3 0)
 			(effects
 				(font
@@ -6121,12 +6121,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a8e744c8-e1f9-5c6e-82fd-6c182dbc5b0e")
+			(uuid "d5e7168e-08a1-598a-a3b7-c3786843f2ef")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR380")
+					(reference "#PWR382")
 					(unit 1)
 				)
 			)
@@ -6151,8 +6151,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "892d3a24-34d8-5d27-9442-801cb961015f")
-		(property "Reference" "#PWR381"
+		(uuid "62ad50cb-32c6-501a-925c-2625aac8001f")
+		(property "Reference" "#PWR383"
 			(at 33.02 248.92 0)
 			(effects
 				(font
@@ -6188,12 +6188,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f374c981-00d2-5592-b863-48c04d636b15")
+			(uuid "d2fb18ac-46d0-5fd6-a638-8c38eec84c84")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR381")
+					(reference "#PWR383")
 					(unit 1)
 				)
 			)
@@ -6271,8 +6271,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b4c4827c-46f8-58f9-a958-b12a156f0373")
-		(property "Reference" "#PWR382"
+		(uuid "2323c7d0-9b97-5482-8d3a-78603f4d3e9d")
+		(property "Reference" "#PWR384"
 			(at 83.82 226.06 0)
 			(effects
 				(font
@@ -6308,12 +6308,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d5e7168e-08a1-598a-a3b7-c3786843f2ef")
+			(uuid "06357680-38e2-52d0-9a3c-70bddc6c700d")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR382")
+					(reference "#PWR384")
 					(unit 1)
 				)
 			)
@@ -6600,8 +6600,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "62ad50cb-32c6-501a-925c-2625aac8001f")
-		(property "Reference" "#PWR383"
+		(uuid "9e87124e-affa-567d-9218-7edf0c7a4418")
+		(property "Reference" "#PWR385"
 			(at 299.72 119.38 0)
 			(effects
 				(font
@@ -6637,12 +6637,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d2fb18ac-46d0-5fd6-a638-8c38eec84c84")
+			(uuid "e67ef164-a96f-5e2a-8f0f-0daa4cced4a7")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR383")
+					(reference "#PWR385")
 					(unit 1)
 				)
 			)
@@ -6656,8 +6656,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2323c7d0-9b97-5482-8d3a-78603f4d3e9d")
-		(property "Reference" "#PWR384"
+		(uuid "4298390b-b577-5097-a8f7-740580a7f98c")
+		(property "Reference" "#PWR386"
 			(at 302.26 119.38 0)
 			(effects
 				(font
@@ -6693,12 +6693,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "06357680-38e2-52d0-9a3c-70bddc6c700d")
+			(uuid "f71c3f0a-1ec3-5514-ac89-872960a342cf")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR384")
+					(reference "#PWR386")
 					(unit 1)
 				)
 			)
@@ -6712,8 +6712,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9e87124e-affa-567d-9218-7edf0c7a4418")
-		(property "Reference" "#PWR385"
+		(uuid "4323d227-dd25-5e58-ab14-cb99934ba7ec")
+		(property "Reference" "#PWR387"
 			(at 304.8 119.38 0)
 			(effects
 				(font
@@ -6749,12 +6749,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e67ef164-a96f-5e2a-8f0f-0daa4cced4a7")
+			(uuid "53f2257d-f773-584c-8591-6675eee2311d")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR385")
+					(reference "#PWR387")
 					(unit 1)
 				)
 			)
@@ -6768,8 +6768,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4298390b-b577-5097-a8f7-740580a7f98c")
-		(property "Reference" "#PWR386"
+		(uuid "bcb86b5f-e244-5c7c-ae7e-b9a3ea84d9ec")
+		(property "Reference" "#PWR388"
 			(at 307.34 119.38 0)
 			(effects
 				(font
@@ -6805,12 +6805,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f71c3f0a-1ec3-5514-ac89-872960a342cf")
+			(uuid "75f13f1e-1f52-5e6e-9725-08b4577acea8")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR386")
+					(reference "#PWR388")
 					(unit 1)
 				)
 			)
@@ -6824,8 +6824,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4323d227-dd25-5e58-ab14-cb99934ba7ec")
-		(property "Reference" "#PWR387"
+		(uuid "d2d5b54a-4dab-5d6c-a541-3ce726bb1824")
+		(property "Reference" "#PWR389"
 			(at 309.88 119.38 0)
 			(effects
 				(font
@@ -6861,12 +6861,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "53f2257d-f773-584c-8591-6675eee2311d")
+			(uuid "bf6041bc-e8d6-51b8-849f-3da4f4f14c25")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR387")
+					(reference "#PWR389")
 					(unit 1)
 				)
 			)
@@ -6880,8 +6880,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bcb86b5f-e244-5c7c-ae7e-b9a3ea84d9ec")
-		(property "Reference" "#PWR388"
+		(uuid "bba618fc-e189-5ef3-802b-9f09f5524088")
+		(property "Reference" "#PWR390"
 			(at 312.42 119.38 0)
 			(effects
 				(font
@@ -6917,12 +6917,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "75f13f1e-1f52-5e6e-9725-08b4577acea8")
+			(uuid "c8cfe568-8129-56f4-ad9e-72153a45a5d2")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR388")
+					(reference "#PWR390")
 					(unit 1)
 				)
 			)
@@ -7115,8 +7115,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d2d5b54a-4dab-5d6c-a541-3ce726bb1824")
-		(property "Reference" "#PWR389"
+		(uuid "c28d435f-ad83-53db-bf33-b39077280dfa")
+		(property "Reference" "#PWR391"
 			(at 381 81.28 0)
 			(effects
 				(font
@@ -7152,12 +7152,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bf6041bc-e8d6-51b8-849f-3da4f4f14c25")
+			(uuid "e46e0c03-e1db-5f3a-a45e-76306e60f515")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR389")
+					(reference "#PWR391")
 					(unit 1)
 				)
 			)
@@ -7171,8 +7171,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bba618fc-e189-5ef3-802b-9f09f5524088")
-		(property "Reference" "#PWR390"
+		(uuid "3ec0dbbe-491c-5995-a918-89e63cb70afe")
+		(property "Reference" "#PWR392"
 			(at 383.54 81.28 0)
 			(effects
 				(font
@@ -7208,12 +7208,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c8cfe568-8129-56f4-ad9e-72153a45a5d2")
+			(uuid "e7c0d49d-4be3-58e5-80ce-e5e46177d4ec")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR390")
+					(reference "#PWR392")
 					(unit 1)
 				)
 			)
@@ -7395,8 +7395,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c28d435f-ad83-53db-bf33-b39077280dfa")
-		(property "Reference" "#PWR391"
+		(uuid "3542f110-aba1-534c-94bf-738bd4632b11")
+		(property "Reference" "#PWR393"
 			(at 381 116.84 0)
 			(effects
 				(font
@@ -7432,12 +7432,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e46e0c03-e1db-5f3a-a45e-76306e60f515")
+			(uuid "8b9fa07a-fabc-598f-aa5b-08e462ef9174")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR391")
+					(reference "#PWR393")
 					(unit 1)
 				)
 			)
@@ -7451,8 +7451,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3ec0dbbe-491c-5995-a918-89e63cb70afe")
-		(property "Reference" "#PWR392"
+		(uuid "e3704f78-a9cd-5170-baeb-bd54e408341c")
+		(property "Reference" "#PWR394"
 			(at 383.54 116.84 0)
 			(effects
 				(font
@@ -7488,12 +7488,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e7c0d49d-4be3-58e5-80ce-e5e46177d4ec")
+			(uuid "d54d8d39-7229-587e-ab77-ae315f73ba8f")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR392")
+					(reference "#PWR394")
 					(unit 1)
 				)
 			)
@@ -7602,8 +7602,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3542f110-aba1-534c-94bf-738bd4632b11")
-		(property "Reference" "#PWR393"
+		(uuid "65570c33-a296-51b3-9fe2-89864c2e7b73")
+		(property "Reference" "#PWR395"
 			(at 388.62 144.78 0)
 			(effects
 				(font
@@ -7639,12 +7639,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8b9fa07a-fabc-598f-aa5b-08e462ef9174")
+			(uuid "7530a65f-6c7a-57f1-b528-1beda1bad532")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR393")
+					(reference "#PWR395")
 					(unit 1)
 				)
 			)
@@ -7658,8 +7658,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e3704f78-a9cd-5170-baeb-bd54e408341c")
-		(property "Reference" "#PWR394"
+		(uuid "4f86551d-9b60-5d48-999d-2be08677c962")
+		(property "Reference" "#PWR396"
 			(at 317.5 182.88 0)
 			(effects
 				(font
@@ -7695,12 +7695,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d54d8d39-7229-587e-ab77-ae315f73ba8f")
+			(uuid "c28f14d0-b5da-51e5-abbc-318a205f6b95")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR394")
+					(reference "#PWR396")
 					(unit 1)
 				)
 			)
@@ -7714,8 +7714,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "65570c33-a296-51b3-9fe2-89864c2e7b73")
-		(property "Reference" "#PWR395"
+		(uuid "f4726c28-f52c-5071-8c00-37d44d9207e1")
+		(property "Reference" "#PWR397"
 			(at 335.28 187.96 0)
 			(effects
 				(font
@@ -7751,12 +7751,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7530a65f-6c7a-57f1-b528-1beda1bad532")
+			(uuid "b59fcac3-1da4-59a5-b5fc-4f9229b41bd5")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR395")
+					(reference "#PWR397")
 					(unit 1)
 				)
 			)
@@ -7845,8 +7845,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4f86551d-9b60-5d48-999d-2be08677c962")
-		(property "Reference" "#PWR396"
+		(uuid "2906268d-00dc-56b9-a906-393650e120d3")
+		(property "Reference" "#PWR398"
 			(at 287.02 210.82 0)
 			(effects
 				(font
@@ -7882,12 +7882,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c28f14d0-b5da-51e5-abbc-318a205f6b95")
+			(uuid "d25abbf2-3108-59f4-8acd-42c1c60b3468")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR396")
+					(reference "#PWR398")
 					(unit 1)
 				)
 			)
@@ -7901,8 +7901,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f4726c28-f52c-5071-8c00-37d44d9207e1")
-		(property "Reference" "#PWR397"
+		(uuid "0b0e57ac-e39c-5ee1-bc1b-4b1a2392a47d")
+		(property "Reference" "#PWR399"
 			(at 281.94 218.44 0)
 			(effects
 				(font
@@ -7938,12 +7938,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b59fcac3-1da4-59a5-b5fc-4f9229b41bd5")
+			(uuid "acf9fa3a-c6a7-552e-8652-f24cfcdd4070")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR397")
+					(reference "#PWR399")
 					(unit 1)
 				)
 			)
@@ -7957,8 +7957,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2906268d-00dc-56b9-a906-393650e120d3")
-		(property "Reference" "#PWR398"
+		(uuid "e0ec5009-f449-5f15-888c-bb0b4dee6d09")
+		(property "Reference" "#PWR400"
 			(at 287.02 218.44 0)
 			(effects
 				(font
@@ -7994,12 +7994,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d25abbf2-3108-59f4-8acd-42c1c60b3468")
+			(uuid "925c083c-76ef-545a-827a-0912be7ecf5b")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR398")
+					(reference "#PWR400")
 					(unit 1)
 				)
 			)
@@ -8024,8 +8024,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0b0e57ac-e39c-5ee1-bc1b-4b1a2392a47d")
-		(property "Reference" "#PWR399"
+		(uuid "baa20598-b5cb-5cb9-9c0a-6f729c67b2f2")
+		(property "Reference" "#PWR401"
 			(at 287.02 226.06 0)
 			(effects
 				(font
@@ -8061,12 +8061,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "acf9fa3a-c6a7-552e-8652-f24cfcdd4070")
+			(uuid "086ed735-17ab-51e1-aff9-da1cd7967e0c")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR399")
+					(reference "#PWR401")
 					(unit 1)
 				)
 			)
@@ -8143,8 +8143,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e0ec5009-f449-5f15-888c-bb0b4dee6d09")
-		(property "Reference" "#PWR400"
+		(uuid "045e202d-d6dd-5dcf-a5c0-08fa304bcbff")
+		(property "Reference" "#PWR402"
 			(at 287.02 241.3 0)
 			(effects
 				(font
@@ -8180,12 +8180,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "925c083c-76ef-545a-827a-0912be7ecf5b")
+			(uuid "f437cdb0-8123-5e37-a0da-a274a04a67e9")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR400")
+					(reference "#PWR402")
 					(unit 1)
 				)
 			)
@@ -8210,8 +8210,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "baa20598-b5cb-5cb9-9c0a-6f729c67b2f2")
-		(property "Reference" "#PWR401"
+		(uuid "89e79b7b-e298-5607-badd-1c8e35f939fc")
+		(property "Reference" "#PWR403"
 			(at 287.02 248.92 0)
 			(effects
 				(font
@@ -8247,12 +8247,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "086ed735-17ab-51e1-aff9-da1cd7967e0c")
+			(uuid "a12b00b9-bf98-5da8-909e-f4a36ee07787")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR401")
+					(reference "#PWR403")
 					(unit 1)
 				)
 			)
@@ -8330,8 +8330,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "045e202d-d6dd-5dcf-a5c0-08fa304bcbff")
-		(property "Reference" "#PWR402"
+		(uuid "b405bc2d-e8d6-517e-b026-b2f9cc4c9c95")
+		(property "Reference" "#PWR404"
 			(at 337.82 226.06 0)
 			(effects
 				(font
@@ -8367,12 +8367,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f437cdb0-8123-5e37-a0da-a274a04a67e9")
+			(uuid "863083ca-8bc6-5952-8a60-6f7b981263d7")
 		)
 		(instances
 			(project "hdmi-mux16"
 				(path "/1ee86890-bc89-54bf-b1c1-a935a38c224b/9daf07f2-c3f6-5b97-8361-be146b875bad"
-					(reference "#PWR402")
+					(reference "#PWR404")
 					(unit 1)
 				)
 			)

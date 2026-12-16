@@ -296,6 +296,14 @@
   "match": "number",
   "max_pad_error": 0.08
  },
+ "C50714": {
+  "footprint": "SOT-363_SC-70-6",
+  "jlc_footprint": "SC-70-6",
+  "rotation": 180,
+  "offset": [0.0, 0.0],
+  "match": "number",
+  "max_pad_error": 0.063
+ },
  "C4142": {
   "footprint": "R_0402_1005Metric",
   "jlc_footprint": "R0402",
