@@ -97,6 +97,21 @@ rev A or set LANE_SWAP on rev B.**
 - **ESD:** flow-through TPD4E05U06 footprints sit inline at every connector. They are fitted on
   OUT-A/OUT-B and DNP on the inputs, because of the loss budget.
 
+## Crossover plane check
+
+The original 0.2 mm clearance and 0.2 mm minimum zone width merged antipads
+across both via banks. Rev B now uses 0.155 mm clearance and 0.125 mm
+minimum zone width on L2 and L3. The RD_VCC escape moved 0.3475 mm toward
+U16. Four GND vias moved 0.09 mm outward to maintain 0.5 mm edge clearance.
+No high-speed tracks moved.
+
+[Filled-plane samples](qualification/webs.csv) check a 0.12 mm strip on a
+10 µm grid across each inter-pair gap. Both planes have all three column
+bridges and the middle row bridge. MUX_HPD and RD_MODE still interrupt
+the two outer row bridges. RD_MODE connects directly to U16, even with its
+strap omitted. Grounding its via would change the operating mode.
+The via model omits the planes. Check CAM artwork, then test on hardware.
+
 ## Layout rules and how they are enforced
 
 - **Placement:** an occupancy grid (`gen/place.py`, 0.1 mm) keeps every courtyard ≥ 0.5 mm from
@@ -114,15 +129,16 @@ rev A or set LANE_SWAP on rev B.**
     thermal vias and GND stitching are checked separately. L2 stays GND. L3 signal
     routing excludes x 58–70 mm, y 65–77 mm under the B.Cu crossover and the +3V3 island.
     Review the return paths of low-speed signals on B.Cu where they cross L3 tracks.
-  - Tracks: 0.15 mm for signals, 0.2 mm for +3V3, 0.5 mm for the 5 V nets (0.8 / 0.4 mm vias).
+  - The parallel U1 supply trunk on L3 uses 0.6–1.5 mm widths.
+  - Other tracks: 0.15 mm for signals, 0.2 mm for +3V3, 0.5 mm for the 5 V nets (0.8 / 0.4 mm vias).
     A connection that does not get out of a pin field at that width is routed narrower: +3V3 at
     0.15 mm, the 5 V nets at 0.3 or 0.2 mm.
   - Vias that end up connected on one layer only, and stubs that lead nowhere, are removed.
 - **DRC custom rules** (`hw/main/hdmi-mux16.kicad_dru`): TMDS to other copper ≥ 0.5 mm, TMDS to
-  DDC/HPD/CEC ≥ 1.0 mm, on L1. KiCad cannot express the pin-field exemption, so `gen/drcfilter.py`
-  hands these hits to `gen/tmdscheck.py`, which measures every TMDS track sample against other L1
-  copper and exempts only copper within 2 mm of a TMDS pad of a mux, the redriver, an ESD part or a
-  connector (the pin field, where escapes must start between pairs). Both boards: 0 items.
+  DDC/HPD/CEC ≥ 1.0 mm, on both outer layers. KiCad cannot express the pin-field exemption, so `gen/drcfilter.py`
+  checks track and via hits with `gen/tmdscheck.py` on both layers, keeps zone violations
+  and exempts only copper within 2 mm of a TMDS pad of a mux, the redriver, an ESD part or a
+  connector (the pin field, where escapes must start between pairs). Both GND pours use 0.5 mm clearance.
 - **GND stitching:**
   - A ring of vias 0.75-1.15 mm outside the TMDS copper, at roughly 4-5 mm spacing, along both
     sides of every bundle.
@@ -174,19 +190,19 @@ has changed, so rerunning the old recipe does not reproduce those archived files
 
 ## Isolation and HPD
 
-Rev B changes the main board only. Phase 0 references below identify the older equivalents.
+The archived Phase 0 board retains its original resistor values. The following applies to the main board.
 
-- Main R32 and Phase 0 R36 pull MUX_EN down with 1 kΩ. Budgeting 10 µA per
+- Main R32 pulls MUX_EN down with 1 kΩ. Budgeting 10 µA per
   [TS3DV642](https://www.ti.com/lit/ds/symlink/ts3dv642.pdf) EN input gives
   0.15 V across 1 kΩ for 15 devices versus 1.5 V across 10 kΩ. Check below
   0.5 V during reset and rail ramps. The driver supplies about 3.3 mA when on.
-- Main R82 and Phase 0 R9 limit kill current to about 0.5 mA at 5 V.
+- Main R82 limits kill current to about 0.5 mA at 5 V.
   With the [TDP0604](https://www.ti.com/lit/ds/symlink/tdp0604.pdf) minimum
   110 kΩ HPD_IN pull-down, 10 kΩ series gives 2.2 V from a stiff 2.4 V source.
   Verify at least 2.0 V at the IC when released. Keep LV snoop pull-ups DNP
   because the device includes pull-ups to VIO.
 - Main R88/R89 and R94/R95 use 51 kΩ over 150 kΩ to reduce HPD loading.
-  Phase 0 R25/R26 and R31/R32 used 5.1 kΩ over 15 kΩ. A loaded 3.3 V HPD gives 2.46 V nominal. At 5.3 V the upper
+  A loaded 3.3 V HPD gives 2.46 V nominal. At 5.3 V the upper
   1% tolerance corner gives 3.98 V. Use [STM32G071](https://www.st.com/resource/en/datasheet/stm32g071cb.pdf)
   PF0/PF1 as FT digital inputs without internal pulls or HSE. Check HPD with
   the board off as well, since the absolute limit at VDD = 0 is 4 V.
@@ -198,3 +214,13 @@ The tree has no independent source-power interlock. Reset isolates it, but a
 running or stuck controller can hold it on after a DUT loses power. R7 remains
 open until power-loss testing. A strict guarantee independent of firmware
 requires hardware gating from the selected source's power-good signal.
+
+### Low HPD voltage
+
+[STM32G071 pin definitions](https://www.st.com/resource/en/datasheet/stm32g071cb.pdf#page=45)
+confirm PB10 and PB11 support ADC_IN11 and ADC_IN15. Both go to J6 and
+remain spare on this pilot. An ADC option would need new routing, a divider
+with headroom at minimum VDDA, sampling-time analysis and firmware. A
+100 kΩ / 150 kΩ divider reaches 3.18 V nominal at 5.3 V. Check power-off
+injection and analog limits before adopting it. The PF0/PF1 digital sensing
+limitation still applies to weak sinks.

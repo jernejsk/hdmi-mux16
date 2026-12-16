@@ -48,7 +48,7 @@ NOTES = """# HDMI-MUX16 {title} rev {rev}: fabrication notes
 - Vias: 0.3 mm drill / 0.5 mm pad (signal), 0.4 / 0.8 mm (supply). **Vias tented** (silkscreen crosses
   some via pads). The exposed pads of the TS3DV642 and TDP0604 carry plain 0.3 mm thermal vias:
   tented, no via-in-pad filling (the paste windows are kept clear of them).
-- Minimum trace/space 0.15 / 0.15 mm, minimum drill 0.3 mm, copper to edge >= 0.3 mm except the
+- Minimum routed trace width / clearance 0.15 / 0.15 mm, minimum drill 0.3 mm, copper to edge >= 0.3 mm except the
   connector shells and mouths, which reach the edge.
 - Mounting holes: {holes} x 3.2 mm plated.
 
@@ -76,15 +76,19 @@ def run(*a):
     subprocess.run(a, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def gerbers():
-    g = os.path.join(FAB, 'gerbers')
-    shutil.rmtree(g, ignore_errors=True)
-    os.makedirs(g)
+def plot_board(g):
     run('kicad-cli', 'pcb', 'export', 'gerbers', '-o', g + '/', '--layers',
         'F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts',
         '--subtract-soldermask', PCB)
     run('kicad-cli', 'pcb', 'export', 'drill', '-o', g + '/', '--format', 'excellon', '--excellon-units', 'mm',
         '--excellon-separate-th', PCB)
+
+
+def gerbers():
+    g = os.path.join(FAB, 'gerbers')
+    shutil.rmtree(g, ignore_errors=True)
+    os.makedirs(g)
+    plot_board(g)
     z = os.path.join(FAB, NAME + '-gerbers.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(os.listdir(g)):
@@ -181,6 +185,7 @@ ASSEMBLY = {
 - DNP (footprints only, not in the BOM): input TMDS ESD, debug/expansion headers J5-J9, EQ straps, DDC/CEC pull-ups.
 - Confirm U16 availability before ordering. Verify C25794 placement in the assembler preview.
   Its offset and rotation assume the same symmetric 0402 footprint as the other divider resistors.
+- Keep the 0.125 mm inner GND webs and 0.155 mm plane clearances. Review antipads before CAM edits.
 - Fit R139–R141. Follow [the pilot procedure](../../docs/main-bringup.md) before connecting multiple DUTs.""",
     'phase0': """- **Archived. Do not fabricate. The redriver channel mapping is incorrect.**\n- Hand-soldered THT: 4 HDMI receptacle shell legs (4 each), barrel jack.
 - DNP (footprints only, not in the BOM): input TMDS ESD, CTRL header (2.54 mm 2x12), DDC/CEC pull-ups,

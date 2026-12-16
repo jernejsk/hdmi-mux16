@@ -85,6 +85,13 @@ with SEL low. The other half's select lines are don't care; keep them static to 
    stale sense data, sink loss or an explicit disconnect. Keep monitoring both
    senses while disconnected. Never let a manual HPD command bypass the power check.
 
+Enable the IWDG before enabling MUX_EN in the pilot firmware.
+Target at most 8 ms to watchdog expiry including LSI tolerance. Refresh
+only after successful source-power checks and a healthy main loop. Test a
+deliberate stall and verify MUX_EN falls within 10 ms including reset time.
+There is no MCU firmware in this repository. A faulty controller that keeps
+feeding the watchdog still requires an independent hardware interlock.
+
 HPD_KILL alone leaves DDC and CEC connected. A firmware stall with MUX_EN high
 can still expose an unpowered DUT until reset. See the [design limits](design-note.md#isolation-and-hpd).
 
@@ -110,6 +117,9 @@ LED_LATCH. In the byte for inputs 4k..4k+3:
 
 The `INn_5VS` inputs come from a 100k/150k divider on the source's +5 V (3.0 V for 5 V present). A
 TCA9535 change raises EXP_INT_L/R; read the port to clear it.
+
+[TI page 38](https://www.ti.com/lit/ds/symlink/tdp0604.pdf#page=38) confirms register
+0x19 controls data lane D2 EQ.
 
 U16 uses normal lane order on both interfaces. Never set LANE_SWAP on rev B.
 See [J9 bench configuration](main-bringup.md) for masked writes and checks.

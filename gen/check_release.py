@@ -4,6 +4,10 @@ import csv
 import cmath
 import json
 import math
+import re
+import tempfile
+
+import fab
 import zipfile
 
 import pcbnew
@@ -68,4 +72,18 @@ for suffix in ('-PTH.drl', '-NPTH.drl'):
     check(any(n.endswith(suffix) for n in plots), 'Missing drill file ' + suffix)
 with zipfile.ZipFile(folder / 'hdmi-mux16-gerbers.zip') as archive:
     check({n: archive.read(n) for n in archive.namelist()} == plots, 'Zip and plots differ')
+# Plot the committed PCB in a separate directory. Only creation timestamps
+# may differ. This also checks the drill coordinates, masks and job metadata.
+def normalized(data):
+    return re.sub(rb'(?m)^(?:%TF.CreationDate,|G04 Created by KiCad |; DRILL file KiCad |'
+                  rb'; #@! TF.CreationDate,|    "CreationDate": )[^\n]*$', b'', data)
+
+
+fab.select('main')
+with tempfile.TemporaryDirectory() as work:
+    fab.plot_board(work)
+    generated = {p.name: p for p in Path(work).iterdir()}
+    check(generated.keys() == plots.keys(), 'Fresh plot file list differs')
+    for name, path in generated.items():
+        check(normalized(path.read_bytes()) == normalized(plots[name]), 'Stale or changed plot ' + name)
 print(f'{len(bom)} assembled parts, {len(cpl)} placements, {len(plots)} matching fabrication files')

@@ -273,7 +273,9 @@ class Router:
             # Bit 4 excludes tracks but lets through vias cross the island.
             island = inner[int(137/RES):, int(43/RES):int(81/RES)]
             island[island == 0] = 4
-            inner[int(65/RES):int(77/RES), int(58/RES):int(70/RES)] = 3
+            from transition import bounds
+            x0, y0, x1, y1 = bounds(self.b)
+            inner[int(y0/RES):int(y1/RES), int(x0/RES):int(x1/RES)] = 3
         for z in self.b.Zones():
             if not z.GetIsRuleArea() or not z.GetDoNotAllowTracks():
                 continue

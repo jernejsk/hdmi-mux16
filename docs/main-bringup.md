@@ -6,7 +6,7 @@ unit on the bench and leave the other DUTs unplugged until isolation is establis
 
 ## Release checks
 
-The 2026-12-15 checks used the routed KiCad 10 board. Run the validation commands
+The 2026-12-16 checks used the routed KiCad 10 board. Run the validation commands
 in the [README](../README.md) again after any changes.
 
 - ERC, schematic parity and manufacturing DRC passed at error severity.
@@ -14,8 +14,8 @@ in the [README](../README.md) again after any changes.
   TMDS spacing hits. KiCad cannot express the 2 mm launch exception in these
   rules. The separate spacing test found zero violations outside those fields.
   A second DRC with only the base manufacturing rules checks the launches too.
-- The 129 warnings are 41 edge and 18 solder-mask clips on connector silk and
-  70 incomplete thermal reliefs on outer GND pours. With both outer pours
+- The 141 warnings are 41 edge and 18 solder-mask clips on connector silk and
+  82 incomplete thermal reliefs on outer GND pours. With both outer pours
   removed from a temporary board, KiCad still found zero open connections.
   Inspect shell solder joints and confirm connector orientation at assembly.
 - L2 is the ground reference for top-layer TMDS. Eighteen nets use parts of
@@ -23,7 +23,7 @@ in the [README](../README.md) again after any changes.
   The two central signal vias are 3.38 mm and 2.98 mm from ground vias. This
   misses the 0.5 mm goal. The loss sweep cannot validate this return path.
 - JLCPCB reported sufficient inventory for two units across 43 BOM lines
-  on the check date. C3824239 was the only low-stock line at 15 pieces.
+  on 2026-12-15. C3824239 was the only low-stock line at 15 pieces.
   Inventory is unreserved. Recheck before ordering.
 
 ## Assembly
@@ -124,7 +124,7 @@ and the U16 side of the unpopulated R85/R86 respectively.
   board unpowered, reset, selected, deselected and stalled MCU. Require <0.3 V
   at the unpowered DUT per spec and isolation within 10 ms after power loss.
   A stalled MCU holding MUX_EN high can defeat isolation. Keep unattended power
-  cycling disabled until verified. A firmware-independent guarantee requires an
+  cycling disabled until verified. Verify the IWDG timeout target in [the pin map](pinmap.md). A firmware-independent guarantee requires an
   interlock. HPD kill by itself leaves DDC and CEC connected.
 - Confirm reset and ROM flashing, verify temperature after one hour at 4K60,
   then repeat the matrix with production cable lengths. Keep the first build
@@ -152,8 +152,10 @@ of the listed current traverses the path. It excludes device drops, connectors,
 the ground return, regulator tolerance and transient response.
 
 - At 210 mA from U1 to R139 and 150 mA from R139 to U16, the copper estimate
-  is 110 + 16 mV. A nominal 3.3 V rail would give about **3.174 V**, only
-  39 mV above [TI's DC-coupled minimum](https://www.ti.com/lit/ds/symlink/tdp0604.pdf#page=6).
+  is 28.5 + 16.3 mV. The added L3 feed reduces the U1–R139 single-path
+  estimate from 524 to 136 mΩ. A nominal 3.3 V rail gives **3.255 V**,
+  120 mV above [TI's DC-coupled minimum](https://www.ti.com/lit/ds/symlink/tdp0604.pdf#page=6).
+  With U1 at −1.2%, this gives 3.216 V before ripple and return losses.
   Those are stress loads from the design budget. Actual current divides among
   the loads. Measure U1 and U16 with all LEDs active, both sinks loaded and
   4K60 running, cold and after warm-up. If low, check R139 and the rail drop

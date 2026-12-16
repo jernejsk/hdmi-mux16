@@ -20,7 +20,7 @@ from project import write_project  # noqa: E402
 
 REV, DATE = 'B', '2026-12'
 STITCH = 5.0          # GND stitching pitch along TMDS and the board edge
-TMDS_POUR = 0.5       # F.Cu pour clearance (spec: other copper >= 0.5 mm from a TMDS pair)
+TMDS_POUR = 0.5       # Outer pour clearance (spec: other copper >= 0.5 mm from a TMDS pair)
 CTRL = (W / 2 - 18.0, 138.0, W / 2 + 18.0, 170.0)   # control region: +3V3 island on In2
 
 
@@ -182,7 +182,7 @@ def pours(pcb):
     e = 0.3
     outline = ((e, e), (W - e, e), (W - e, H - e), (e, H - e))
     pcb.zone('GND', pcbnew.F_Cu, outline, clearance=TMDS_POUR, name='GND pour')
-    pcb.zone('GND', pcbnew.B_Cu, outline, clearance=0.3, name='GND pour')
+    pcb.zone('GND', pcbnew.B_Cu, outline, clearance=TMDS_POUR, name='GND pour')
     if CTRL:
         x0, y0, x1, y1 = CTRL
         pcb.zone('+3V3', IN2, ((x0, y0), (x1, y0), (x1, y1), (x0, y1)), prio=1, clearance=0.3, name='3V3 island')

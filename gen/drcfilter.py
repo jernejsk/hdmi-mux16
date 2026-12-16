@@ -50,8 +50,11 @@ for v in d['violations']:
     out.append(v)
 # TMDS spacing rules (hw/*/*.kicad_dru): KiCad cannot express the pin-field exception, so
 # gen/tmdscheck.py checks them exactly instead
-tm = [v for v in out if 'TMDS to' in v['description']]
-out = [v for v in out if 'TMDS to' not in v['description']]
+# Only track and via pairs can use the pin-field exception. Never
+# filter a pour violation, including on the bottom crossover layer.
+tm = [v for v in out if 'TMDS to' in v['description'] and len(v['items']) == 2 and
+      all(i['description'].startswith(('Track ', 'Via ')) for i in v['items'])]
+out = [v for v in out if v not in tm]
 print(collections.Counter(v['type'] for v in out), 'TMDS rule hits left to tmdscheck:', len(tm),
       'unconnected:', len(d['unconnected_items']))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

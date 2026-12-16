@@ -18,19 +18,25 @@ def _cls(name, clearance, track, prio, via=(0.5, 0.3), dp=(TMDS_W, TMDS_S)):
                 pcb_color='rgba(0, 0, 0, 0.000)', schematic_color='rgba(0, 0, 0, 0.000)', priority=prio)
 
 
-# Spec: other copper >= 0.5 mm from a TMDS pair, sideband >= 1 mm (on the TMDS layer). Only tracks are
+# Spec: other copper >= 0.5 mm from a TMDS pair, sideband >= 1 mm (on the TMDS layer). Tracks and vias are
 # checked: pads keep their distance through placement, and escapes inside the pin field of the TMDS parts
 # are listed as exceptions by gen/drcfilter.py.
 DRU = """(version 1)
 (rule "TMDS to other copper"
-  (layer F.Cu)
-  (condition "A.NetClass == 'TMDS' && A.Type == 'Track' && B.NetClass != 'TMDS' && B.Type != 'Pad'")
+  (condition "A.NetClass == 'TMDS' && (A.Type == 'Track' || A.Type == 'Via') && B.NetClass != 'TMDS' && B.Type != 'Pad'")
   (constraint clearance (min 0.5mm)))
 (rule "TMDS to sideband"
-  (layer F.Cu)
-  (condition "A.NetClass == 'TMDS' && A.Type == 'Track' && B.Type != 'Pad' && (B.NetName == '*_SCL' || B.NetName == '*_SDA' || B.NetName == '*HPD*' || B.NetName == '*_CEC' || B.NetName == '*SCL' || B.NetName == '*SDA')")
+  (condition "A.NetClass == 'TMDS' && (A.Type == 'Track' || A.Type == 'Via') && B.Type != 'Pad' && (B.NetName == '*_SCL' || B.NetName == '*_SDA' || B.NetName == '*HPD*' || B.NetName == '*_CEC' || B.NetName == '*SCL' || B.NetName == '*SDA')")
   (constraint clearance (min 1.0mm)))
 """
+
+
+# Apply these only on the two outer layers. Ground planes are the references.
+rules = DRU.split('\n', 1)[1]
+DRU = '(version 1)\n' + ''.join(
+    rules.replace('  (condition', f'  (layer {layer})\n  (condition').replace(
+        'copper"', f'copper {layer}"').replace('sideband"', f'sideband {layer}"')
+    for layer in ('F.Cu', 'B.Cu'))
 
 
 def write_project(hwdir, name):

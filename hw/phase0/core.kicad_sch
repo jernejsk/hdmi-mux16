@@ -3553,7 +3553,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "1k"
 			(at 43.18 229.87 0)
 			(effects
 				(font
@@ -3579,7 +3579,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25744"
+		(property "LCSC" "C11702"
 			(at 40.64 226.06 0)
 			(effects
 				(font
@@ -3588,7 +3588,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF1002TCE"
+		(property "MPN" "0402WGF1001TCE"
 			(at 40.64 226.06 0)
 			(effects
 				(font

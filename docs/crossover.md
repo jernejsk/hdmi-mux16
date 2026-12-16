@@ -6,7 +6,7 @@ Start with IN0 D2 for the first 4K60 test, then check all routes. Include
 IN7 D2 for reflections and D0/D1 for the central via transitions. Exercise
 adjacent inputs with independent content. Compare direct and switched links
 with the same cables, read SCDC counters and sweep EQ as described in the
-[pilot procedure](main-bringup.md). No PCB changes were made for this study.
+[pilot procedure](main-bringup.md). This sweep uses the revised return-via positions. See the [plane checks](design-note.md#crossover-plane-check) for the residual slots.
 
 ## Results
 
@@ -16,8 +16,8 @@ are at 2.97 GHz. Each column takes its own worst case.
 
 | Return model | Loss (dB) | Return loss (dB) | Common mode (dB) | Crosstalk (dB) | Eye opening |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Routed, 4 mm radius | 9.39 | 3.51 | −47.3 | −38.5 | 34.0% |
-| Routed, 7 mm radius | 9.39 | 3.51 | −47.7 | −38.5 | 34.0% |
+| Routed, 4 mm radius | 9.39 | 3.51 | −46.8 | −38.5 | 34.0% |
+| Routed, 7 mm radius | 9.39 | 3.51 | −47.2 | −38.5 | 34.0% |
 | Extra hypothetical returns | 9.36 | 3.51 | −51.0 | −40.0 | 34.4% |
 | Zero via inductance and capacitance | 8.20 | 3.83 | −49.8 | zero | 40.8% |
 

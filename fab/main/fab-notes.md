@@ -10,7 +10,7 @@
 - Vias: 0.3 mm drill / 0.5 mm pad (signal), 0.4 / 0.8 mm (supply). **Vias tented** (silkscreen crosses
   some via pads). The exposed pads of the TS3DV642 and TDP0604 carry plain 0.3 mm thermal vias:
   tented, no via-in-pad filling (the paste windows are kept clear of them).
-- Minimum trace/space 0.15 / 0.15 mm, minimum drill 0.3 mm, copper to edge >= 0.3 mm except the
+- Minimum routed trace width / clearance 0.15 / 0.15 mm, minimum drill 0.3 mm, copper to edge >= 0.3 mm except the
   connector shells and mouths, which reach the edge.
 - Mounting holes: 10 x 3.2 mm plated.
 
@@ -23,6 +23,7 @@
 - DNP (footprints only, not in the BOM): input TMDS ESD, debug/expansion headers J5-J9, EQ straps, DDC/CEC pull-ups.
 - Confirm U16 availability before ordering. Verify C25794 placement in the assembler preview.
   Its offset and rotation assume the same symmetric 0402 footprint as the other divider resistors.
+- Keep the 0.125 mm inner GND webs and 0.155 mm plane clearances. Review antipads before CAM edits.
 - Fit R139–R141. Follow [the pilot procedure](../../docs/main-bringup.md) before connecting multiple DUTs.
 
 ## Files

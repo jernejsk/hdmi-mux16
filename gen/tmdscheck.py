@@ -3,7 +3,7 @@
 
 python3 gen/tmdscheck.py <board.kicad_pcb> [-v]
 
-Rules (F.Cu and B.Cu, edge to edge, from a TMDS track to a track or via of another net):
+Rules (F.Cu and B.Cu, edge to edge, from a TMDS track or via to a track or via of another net):
   sideband (DDC / HPD / CEC)   >= 1.0 mm
   any other net, GND included  >= 0.5 mm
 Copper within PIN_FIELD of a TMDS pad of a U, J or D part is exempt: escapes start there between the
@@ -46,7 +46,12 @@ def check_layer(b, layer):
                      if f.GetReference()[0] in 'UJD' for p in f.Pads() if is_tmds(p.GetNetname())])
     tm = []                                       # (ax, ay, bx, by, half width)
     for t in b.GetTracks():
-        if t.Type() != pcbnew.PCB_VIA_T and t.GetLayer() == layer and is_tmds(t.GetNetname()):
+        if not is_tmds(t.GetNetname()):
+            continue
+        if t.Type() == pcbnew.PCB_VIA_T:
+            x, y = mm(t.GetPosition().x), mm(t.GetPosition().y)
+            tm.append((x, y, x, y, mm(t.GetWidth(layer)) / 2))
+        elif t.GetLayer() == layer:
             tm.append((mm(t.GetStart().x), mm(t.GetStart().y), mm(t.GetEnd().x), mm(t.GetEnd().y),
                        mm(t.GetWidth()) / 2))
     if not tm:

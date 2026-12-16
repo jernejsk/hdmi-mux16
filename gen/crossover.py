@@ -64,7 +64,7 @@ def geometry():
     last = np.zeros(8)
     for t in board.GetTracks():
         if (t.GetNetname() in NETS and t.Type() == pcbnew.PCB_TRACE_T
-                and t.GetLayer() == pcbnew.F_Cu and max(t.GetStart().y, t.GetEnd().y) <= 66933000):
+                and t.GetLayer() == pcbnew.F_Cu and max(t.GetStart().y, t.GetEnd().y) <= round(b[0, 1]*1e6) + 1):
             last[NETS.index(t.GetNetname())] += pcbnew.ToMM(t.GetLength())
     return a, b, np.array(gnd), bottom, last
 

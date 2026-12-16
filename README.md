@@ -27,36 +27,55 @@ redriver and a TS3DV642 output demux, controlled by an STM32G071 behind an FT231
 Needs KiCad 10 (`kicad-cli`, `pcbnew` Python module), numpy, Pillow and a C compiler (`cc`: the
 router builds `gen/grt.c` into `hw/<board>/build/`).
 
-Use the committed routed board for the pilot. Regenerating placement or routing overwrites
-the reviewed copper. The router is heuristic and may need manual routing to finish.
-Run the checks and export again after any changes.
+### Verify and export the reviewed pilot
 
-```
-python3 gen/mkfp.py            # project footprints (only after a footprint change)
-python3 gen/main_sch.py        # schematic
-python3 gen/main_pcb.py        # placement, TMDS routing, escapes, GND vias, planes
-python3 gen/main_route.py      # everything else (gen/grouter.py, takes a while)
-python3 gen/main_finish.py     # silkscreen, outer pours, GND stitching
-python3 gen/drcfilter.py hw/main/hdmi-mux16.kicad_pcb
-python3 gen/check_ground.py    # retest without outer ground pours
-python3 gen/jlc_rot.py         # CPL rotations against JLCPCB's footprints (both boards)
-python3 gen/qualify.py         # routed lengths, lane mapping and models (needs ngspice)
+The fabrication source is the committed `hw/main/hdmi-mux16.kicad_pcb`. Preserve
+its manual routing when exporting. Use KiCad 10.0.9 for plot comparison.
+Qualification also requires ngspice. See [the crossover study](docs/crossover.md)
+for the optional TI receiver model.
+
+```sh
 python3 -m unittest discover -s bench
-python3 gen/fab.py             # fab/main/
-python3 gen/check_release.py   # audit BOM, placements and Gerber zip
+python3 gen/test_grouter.py
+python3 gen/test_crossover.py
+python3 gen/drcfilter.py hw/main/hdmi-mux16.kicad_pcb
+python3 gen/check_ground.py
+python3 gen/qualify.py
+python3 gen/check_release.py   # compare existing plots to a fresh export
 ```
 
-Archived Phase 0 recipe, unqualified with the current generators (run `gen/main_pcb.py` first: it reuses the main board's TMDS routing code and length
-compensation):
+After an intentional change, run `python3 gen/fab.py` to replace the main
+fabrication files and repeat the audit. Use `--no-stock` for offline export.
 
+### Recreate the power update
+
+The routed board in commit `6ad04f69d67f` records the baseline including all
+manual repairs. Replay the subsequent copper edits in a scratch directory.
+KiCad may assign new UUIDs to the added tracks.
+
+```sh
+work=$(mktemp -d)
+git show 6ad04f69d67f:hw/main/hdmi-mux16.kicad_pcb > "$work/hdmi-mux16.kicad_pcb"
+cp hw/main/hdmi-mux16.kicad_pro "$work/"
+python3 gen/revb_feed.py "$work/hdmi-mux16.kicad_pcb"
 ```
-python3 gen/p0_sch.py
-python3 gen/p0_pcb.py
-python3 gen/main_route.py --p0
-python3 gen/p0_finish.py
-python3 gen/drcfilter.py hw/phase0/hdmi-mux16-p0.kicad_pcb
-python3 gen/fab.py --p0
+
+### Generate a new layout
+
+Run only in a separate working copy. These steps overwrite the reviewed
+layout. Routing from scratch is heuristic. The new route will require
+its own power feed, manual cleanup and qualification.
+
+```sh
+python3 gen/mkfp.py          # only after a footprint change
+python3 gen/main_sch.py
+python3 gen/main_pcb.py
+python3 gen/main_route.py
+python3 gen/main_finish.py
 ```
+
+The Phase 0 schematic, PCB and manufacturing package are frozen at
+`43b909661f1c`, with a warning in the fabrication notes. Do not order them.
 
 `gen/jlc_rot.py` reads JLCPCB footprints downloaded with
 `easyeda2kicad --footprint --symbol --lcsc_id=<LCSC> --output <dir>/<LCSC>/lib`.

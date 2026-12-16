@@ -67,7 +67,7 @@ Every input passes through exactly four passive 2:1 muxes, one redriver and one 
 - **Mode:** linear redriver (TI's recommendation for HDMI sink applications; strap LINEAR\_EN per datasheet). Linear mode keeps the output a linear function of the DUT's signal, so a marginal DUT transmitter stays visible in the sink's SCDC error counters.
 - **Inputs:** DC-coupled, straight from the L4 mux. The TDP0604 inputs are internally biased to 3.3 V through about 50 Ω per line, i.e. it presents a normal HDMI sink termination to the DUT. No AC-coupling capacitors.
 - **Equaliser:** programmable up to 12 dB at 3 GHz. Strap a default chosen on the Phase 0 board for the worst-case path, and wire the TDP0604 I2C interface to the MCU bus (MODE pin set for I2C control per datasheet) so firmware can tune it.
-- **Power-down = isolation:** the TDP0604 powers down when HPD\_IN is low (0.55 mW). The designer must confirm in the datasheet that its main-link inputs are high-impedance (terminations off) in this state; the main pilot measures it. If they are not, add the mitigation listed under Risks before layout.
+- **Source isolation.** Pull MUX_EN low to disconnect all channels. HPD_KILL requests redriver power-down. Check the TDP0604 input leakage on the main pilot with the sink powered and DUT off. Keep the tree disconnected until source power is verified.
 - **HPD path:** sink HPD → output demux → HPD\_KILL FET → TDP0604 HPD\_IN; TDP0604 HPD\_OUT (level shifter set to 3.3 V) → L4 mux HPD channel → tree → selected DUT. HPD\_KILL defaults to killed, so without firmware HPD is low on every input and the redriver is powered down.
 - **DDC:** DDC passes straight through from the L4 mux to the output demux. Connect the TDP0604 DDC snoop pins as the datasheet requires for sink-side HDMI 2.0 operation (TMDS bit-clock-ratio detection); do not insert its DDC buffer in the path unless the datasheet requires it. Designer confirms the snoop pins' 5 V tolerance.
 - **Stock risk:** LCSC listed only 16 TDP0604IRNQR and no TDP0604RNQR when checked. Buy ahead and consign to JLCPCB.
@@ -114,8 +114,8 @@ The sideband rules exist to keep EDID live from the real sink and to make sure a
 
 1. Input +5 V pins are never tied together, never tied to a board rail, and only loaded by ≥ 100 kΩ sense dividers.
 2. No DDC pull-ups to any board rail on the input side of the mux tree; none on the output side either unless the main pilot requires the 10 kΩ DNP option (two parallel 2 kΩ pull-ups would exceed the current an EDID EEPROM is specified to sink).
-3. TMDS isolation: the TDP0604 sits between every DUT and every sink. A DUT only ever sees the TDP0604 input terminations, which are off whenever HPD\_IN is low.
-4. HPD kill: an N-MOSFET (e.g. 2N7002 or a JLCPCB basic small-signal FET) pulls the TDP0604 HPD\_IN low, gated by MCU line HPD\_KILL, **pulled to killed** (gate pulled high). One FET gives three functions: HPD low towards every DUT, redriver power-down (terminations off), and the forced-replug pulse.
+3. TMDS isolation: the TDP0604 sits between every DUT and every sink. A DUT only ever sees the TDP0604 input terminations, whose powered-down behavior requires measurement.
+4. HPD kill: an N-MOSFET (e.g. 2N7002 or a JLCPCB basic small-signal FET) pulls the TDP0604 HPD\_IN low, gated by MCU line HPD\_KILL, **pulled to killed** (gate pulled high). One FET gives three functions: HPD low towards every DUT, redriver power-down request, and the forced-replug pulse.
 5. Keep MUX_EN low whenever the selected source lacks +5 V. HPD kill alone cannot isolate DDC.
 6. OUT5V\_EN\_A/B let firmware remove +5 V from a sink (monitor sees no source, may go to standby or reset its HDMI state).
 7. DDC level: DDC and HPD on the input side of the redriver are 5 V signals (HPD towards DUTs is 3.3 V from the TDP0604). The TS3DV642 sideband channels must pass 5 V; the designer checks in the datasheet whether they pass 5 V fully or clamp near 3.3 V minus a threshold, and the main pilot measures DDC rise times with a scope.
@@ -351,7 +351,6 @@ Firmware exposes a line-based ASCII protocol on the USB-C serial port (115200 8N
 | `hpd low` / `hpd high` | Hold HPD low / release |
 | `status [json]` | Selected input, sink, mode, MUX\_EN, per-input +5 V (16 bits), OUT-A/B HPD, 5 V fault flags, TDP0604 state, uptime |
 | `scan` | Bitmap of inputs with +5 V present |
-| `autooff on/off` | Always enforce source power checks. Reject `off` |
 | `redriver ...` | Read/write TDP0604 registers over I2C (`redriver rd <reg>`, `redriver wr <reg> <val>`) for EQ tuning |
 | `events on/off` | Enable `EVT input <n> 5v up/down`, `EVT sink <A/B> hpd up/down`, `EVT sel <n>`, `EVT fault <A/B>` |
 | \`cfg default \<n | off> \<mon |
@@ -368,7 +367,7 @@ Firmware exposes a line-based ASCII protocol on the USB-C serial port (115200 8N
 - **Buttons:** NEXT short press = next input with +5 V; long press (> 1 s) = `sel off`. OUT short press = toggle sink; long press = `sink auto`.
 - **LEDs:** green per-input LED on for the selected input, slow blink when selected but +5 V missing; yellow per-input LED follows that input's +5 V sense (driven by the MCU through the 74HC595 chain, never powered from the DUT's +5 V). LED\_OUTA / LED\_OUTB show the active sink. LED\_STATUS: 1 Hz heartbeat, fast blink on error.
 - **Boot:** apply the stored default within 100 ms of reset; until then the hardware pull defaults keep the board safe-off (HPD\_KILL asserted); HPD\_KILL is released only for an input whose +5 V is present.
-- **Robustness:** independent watchdog (IWDG) enabled; UART parser never blocks; I2C bus recovery (9 clocks) on error.
+- **Robustness:** independent watchdog (IWDG) enabled with a worst-case timeout of 8 ms or less, serviced only after successful power checks; UART parser never blocks; I2C bus recovery (9 clocks) on error.
 
 ### Host side (informative)
 
@@ -514,7 +513,7 @@ For rev B, run the [main-board pilot](main-bringup.md) directly. Apply the link,
 | TDP0604 inputs are not high-impedance in power-down or when unpowered | Measure on the main pilot. If they are not: switch the sinks' +5 V off (OUT5V\_EN) whenever the selected input is absent, and add a per-board option to cut the TDP0604 supply with a load switch |
 | TDP0604 DDC snoop pins not 5 V tolerant, or snoop not needed in linear mode | Confirm in the datasheet; main pilot test: switch sinks at 4K60 |
 | TS3DV642 sideband channels clamp 5 V DDC near 3.3 V | Datasheet check; DDC rise times measured on the main pilot; 10 kΩ DNP pull-ups as fallback |
-| A DUT is back-powered through HDMI and does not reset on power cycle | TDP0604 isolation, safe-off default, sense-only +5 V, auto-disconnect; tests 4 and 10 |
+| A DUT is back-powered through HDMI and does not reset on power cycle | MUX_EN low on reset, watchdog, safe-off default, sense-only +5 V, auto-disconnect; tests 4 and 10 |
 | A DUT drives TMDS even with HPD low (forced output) and leaks into the selected path | Off-isolation of the unselected mux port (about −23 dB at 1.7 GHz per device); expected harmless, watch SCDC counters with such a DUT on a neighbouring input |
 | HDMI plugs too wide for the pitch | ≥ 21 mm pitch; check the owner's cables before layout |
 | A JLCPCB part goes out of stock between design and order | One alternative per active part in the BOM; check stock right before ordering |

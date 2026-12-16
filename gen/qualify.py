@@ -13,6 +13,7 @@ import pcbnew
 from blocks import HDMI_SIG, LANES, TS_A, TS_B, TS_COM, TS_SB
 from main_pcb import chain
 from grouter import seg_dist
+from transition import bounds, plane_webs
 
 board = pcbnew.LoadBoard('hw/main/hdmi-mux16.kicad_pcb')
 out = Path('hw/main/build/qualification')
@@ -89,6 +90,7 @@ def reference_planes():
     def xy(point):
         return pcbnew.ToMM(point.x), pcbnew.ToMM(point.y)
 
+    left, top, right, bottom = bounds(board)
     returns, transitions = [], []
     inner = {}
     for t in board.GetTracks():
@@ -108,13 +110,21 @@ def reference_planes():
         r = pcbnew.ToMM(t.GetWidth()) / 2
         # Test the copper itself. The bounding box of an angled trace can
         # overlap a corner even when the trace stays outside the rectangle.
-        corners = [(58, 65), (70, 65), (70, 77), (58, 77), (58, 65)]
+        corners = [(left, top), (right, top), (right, bottom), (left, bottom), (left, top)]
         gap = min(seg_dist((x, y), (u, v), a, b) for a, b in zip(corners, corners[1:]))
-        require(not (58 < x < 70 and 65 < y < 77) and gap >= r - 1e-6,
+        require(not (left < x < right and top < y < bottom) and gap >= r - 1e-6,
                 'L3 trace under TMDS crossover ' + net)
     require(len(transitions) == 16 and returns, 'Missing crossover vias')
     rows = [(n, x, y, round(min(math.dist((x, y), g) for g in returns), 3))
             for n, x, y in sorted(transitions)]
+    webs = list(plane_webs(board))
+    save('webs', ['layer', 'bank', 'x_mm', 'y_mm', 'continuous_120um'], webs)
+    for layer in (pcbnew.In1_Cu, pcbnew.In2_Cu):
+        name = board.GetLayerName(layer)
+        row = sorted(w for w in webs if w[:2] == (name, 'row'))
+        column = [w for w in webs if w[:2] == (name, 'column')]
+        require(len(row) == len(column) == 3 and row[1][-1] and all(w[-1] for w in column),
+                'Check center row and all column ground webs on ' + name)
     save('returns', ['net', 'x_mm', 'y_mm', 'nearest_ground_via_mm'], rows)
     save('inner', ['net', 'length_mm'], [(n, round(d, 3)) for n, d in sorted(inner.items())])
     print('L3 routed nets:', len(inner), 'maximum distance to return via (mm):', max(r[-1] for r in rows))
@@ -163,6 +173,8 @@ def power_paths():
         targets = [k for k, ref in pins.items() if ref == end]
         require(targets and all(k in dist for k in targets), 'No copper route ' + net + ' to ' + end)
         ohm = max(dist[k] for k in targets)
+        if end == 'R139':
+            require(ohm < .15, 'U16 supply feed exceeds the rev B regression limit')
         rows.append([net, start, end, ma, round(1000*ohm, 2), round(ma*ohm, 2)])
         print('DC', rows[-1])
     save('power', ['net', 'from', 'to', 'load_mA', 'path_mOhm', 'drop_mV'], rows)

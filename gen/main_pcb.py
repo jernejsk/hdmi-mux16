@@ -425,6 +425,8 @@ def gap_escape(pcb, bd, ref, pin, a, b, back=False, gap=1.0, dmin=0.85):
         pts.append(bd.line.at(q, (lo(q) + hi(q)) / 2))
     pts = [p for k, p in enumerate(pts) if k in (0, len(pts) - 1) or
            abs((pts[k + 1][0] - p[0]) * (p[1] - pts[k - 1][1]) - (p[0] - pts[k - 1][0]) * (pts[k + 1][1] - p[1])) > 1e-6]
+    if back and pin == '14':
+        pts = [pts[0], (pts[-1][0], pts[-1][1] - .3475)]
     if back and pin in ('11', '17'):
         # The two neighbours turn at different stations. A horizontal
         # midpoint would violate perpendicular clearance at the inner bend.
@@ -439,7 +441,7 @@ def gap_escape(pcb, bd, ref, pin, a, b, back=False, gap=1.0, dmin=0.85):
     if back:
         # Leave the TMDS return via row on B.Cu before the grid router starts.
         x, y = pts[-1]
-        pcb.track(net, [(x, y), (x, y - 1.0)], B, 0.15)
+        pcb.track(net, [(x, y), (x, y - (.6525 if pin == '14' else 1.0))], B, 0.15)
 
 
 def route_l4_tdp(pcb, report):
@@ -475,7 +477,7 @@ def route_l4_tdp(pcb, report):
             pcb.via(c.net, *v)
             pcb.via(c.net, *w)
             report[c.net] = length(top) + length([v, w])
-        pcb.via('GND', xs + d + 0.86, ya - d - sum(c.o for c in pair)/2)
+        pcb.via('GND', xs + d + 0.95, ya - d - sum(c.o for c in pair)/2)
     order = LANES[::-1]
     bd, _ = make_bundle([(xs, yb), (xs, ye)], mid, net, order)
     for cp, cn in bd.pairs:
@@ -652,7 +654,7 @@ def main():
     print('GND fan-out vias', n, 'failed', fail)
     e = 0.3
     for lay in (IN1, IN2):
-        pcb.zone('GND', lay, ((e, e), (W - e, e), (W - e, H - e), (e, H - e)), clearance=0.2, name='GND plane')
+        pcb.zone('GND', lay, ((e, e), (W - e, e), (W - e, H - e), (e, H - e)), clearance=0.155, name='GND plane').SetMinThickness(pcbnew.FromMM(0.125))
     pcb.save()
     write_project(HW, 'hdmi-mux16')
     print(length_report(rep, os.path.join(HW, 'build', 'tmds_lengths.txt')))

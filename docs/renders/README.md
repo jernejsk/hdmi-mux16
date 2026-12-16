@@ -8,6 +8,9 @@
 
 [![Underside showing copper routing and connector pins](underside.png)](underside.png)
 
+These views predate the U16 feed and ground-pour revision. Component placement is unchanged.
+Use the [fabrication plots](../../fab/main/gerbers/) to inspect current copper.
+
 These 1904 × 1432 perspective views use the routed rev B PCB. The sixteen
 TS3DV642 packages use simplified 3.5 × 9 mm bodies. USB-C uses the C165948
 EasyEDA model. Use component drawings for mechanical clearance checks.
