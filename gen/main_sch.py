@@ -197,8 +197,8 @@ def output_sheet(diagnostic=False):
         t.add('R0402', '100k', p + '_ILIM', 'GND')
         t.add('C0402', '1u', '+5V', 'GND')
         t.add('C0805', '10u', v5, 'GND')
-        t.add('R0402', '51k' if diagnostic else '5k1', p + '_HPD', 'OUT_HPD_' + o)
-        t.add('R0402', '150k' if diagnostic else '15k', 'OUT_HPD_' + o, 'GND')
+        t.add('R0402', '82k' if diagnostic else '5k1', p + '_HPD', 'OUT_HPD_' + o)
+        t.add('R0402', '82k' if diagnostic else '15k', 'OUT_HPD_' + o, 'GND')
         t.add('C0402', '100n', v5, 'GND')
         t.add('R0402', '10k', v5, p + '_SCL', dnp=True)
         t.add('R0402', '10k', v5, p + '_SDA', dnp=True)
@@ -210,10 +210,10 @@ def mcu_sheet():
     s.text('Pull defaults (R9): HPD_KILL killed, TDP_EN low (redriver reset), MUX_EN low (tree isolated, R7), '
            'SEL_* = IN 0 -> OUT-A, DMX_EN on, OUT5V_EN on, LED_OE off.', (25.4, 20.32))
     pins = {'1': 'EXP_INT_R', '2': 'BTN_NEXT', '3': 'BTN_OUT', '4': '+3V3', '5': '+3V3', '6': '+3V3', '7': 'GND',
-            '8': 'OUT_HPD_A', '9': 'OUT_HPD_B', '10': 'NRST',
+            '8': 'SPARE0', '9': 'SPARE1', '10': 'NRST',
             '11': 'SEL_L0', '12': 'SEL_L1', '13': 'SEL_L2', '14': 'SEL_R0', '15': 'SEL_R1', '16': 'SEL_R2',
             '17': 'SEL_F', '18': 'MUX_EN', '19': 'DMX_EN', '20': 'HPD_KILL', '21': 'TDP_EN',
-            '22': 'SPARE0', '23': 'SPARE1', '24': 'LED_LATCH', '25': 'LED_SCK', '26': 'LED_OE', '27': 'LED_DAT',
+            '22': 'OUT_HPD_A', '23': 'OUT_HPD_B', '24': 'LED_LATCH', '25': 'LED_SCK', '26': 'LED_OE', '27': 'LED_DAT',
             '28': 'SEL_OUT', '29': 'USART1_TX', '30': 'LED_STATUS', '31': 'LED_OUTA', '32': 'USART1_RX',
             '33': 'SPARE2', '34': 'SPARE3', '35': 'SWDIO', '36': 'SWCLK', '37': None,
             '38': 'LED_OUTB', '39': 'OUT5V_FLT_A', '40': None, '41': 'OUT5V_FLT_B',

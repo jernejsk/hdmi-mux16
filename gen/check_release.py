@@ -61,9 +61,9 @@ check(set(bom) == cpl, 'BOM differs from CPL')
 for r in ('R139', 'R140', 'R141'):
     check(bom[r][:2] == ('0R', 'C17168'), 'Missing production link ' + r)
 for r in ('R88', 'R94'):
-    check(bom[r][:2] == ('51k', 'C25794'), 'Wrong HPD upper resistor ' + r)
+    check(bom[r][:2] == ('82k', 'C4142'), 'Wrong HPD upper resistor ' + r)
 for r in ('R89', 'R95'):
-    check(bom[r][:2] == ('150k', 'C25755'), 'Wrong HPD lower resistor ' + r)
+    check(bom[r][:2] == ('82k', 'C4142'), 'Wrong HPD lower resistor ' + r)
 check(cpl.isdisjoint({'J9', 'R142', 'R143', 'R144', 'R145'}), 'Optional bench parts populated')
 plots = {p.name: p.read_bytes() for p in (folder / 'gerbers').iterdir() if p.is_file()}
 for ext in ('gtl', 'gbl', 'g1', 'g2', 'gts', 'gbs', 'gtp', 'gbp', 'gto', 'gbo', 'gm1'):

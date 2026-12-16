@@ -296,6 +296,16 @@
   "match": "number",
   "max_pad_error": 0.08
  },
+ "C4142": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_footprint": "R0402",
+  "rotation": 0,
+  "offset": [
+   0.0,
+   0.0
+  ],
+  "match": "symmetric R0402, same package as C25905"
+ },
  "C25794": {
   "footprint": "R_0402_1005Metric",
   "jlc_footprint": "R0402",

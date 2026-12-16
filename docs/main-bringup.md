@@ -14,8 +14,8 @@ in the [README](../README.md) again after any changes.
   TMDS spacing hits. KiCad cannot express the 2 mm launch exception in these
   rules. The separate spacing test found zero violations outside those fields.
   A second DRC with only the base manufacturing rules checks the launches too.
-- The 141 warnings are 41 edge and 18 solder-mask clips on connector silk and
-  82 incomplete thermal reliefs on outer GND pours. With both outer pours
+- The 143 warnings are 41 edge and 18 solder-mask clips on connector silk and
+  84 incomplete thermal reliefs on outer GND pours. With both outer pours
   removed from a temporary board, KiCad still found zero open connections.
   Inspect shell solder joints and confirm connector orientation at assembly.
 - L2 is the ground reference for top-layer TMDS. Eighteen nets use parts of
@@ -221,8 +221,10 @@ The 1.5 kΩ snoop low exceeds the conservative 0.1 × VIO low threshold (0.33 V 
 Check the real sink's low voltage and SCDC snoop. Adding pull-ups may worsen
 low levels even when it improves rise time. Test cable capacitance first.
 
-The HPD DC sweep uses a 110 kΩ IC pull-down and 9.5 Ω demux. With a 1 kΩ
-source, released 3.3 V and 5 V HPD produce 2.43 V and 3.68 V at the GPIO.
-A 2.4 V source gives only 1.77 V. A 3.3 V source through 4.7 kΩ gives 2.32 V,
-too close to the 2.31 V design threshold to guarantee detection with tolerances.
-Test both real sinks under load. A weak sink may need a buffered receiver.
+Test both ADC inputs using the [HPD thresholds](design-note.md#low-hpd-voltage).
+Apply 0, 0.8, 2.4, 3.3 and 5.3 V through 1 kΩ and 4.7 kΩ. Start with
+DMX_EN low. Confirm low and high readings, then select the port and release
+HPD_KILL. A 2.4 V source through 4.7 kΩ gives about 1.12 V at the ADC
+and 2.06 V at U16 with the nominal model. Probe U16 directly because
+its remaining margin is small. Check both channels with the other port
+toggling and verify no backfeed with the board unpowered.

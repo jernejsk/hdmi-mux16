@@ -9,8 +9,8 @@ Source of truth: `gen/main_sch.py` (MCU sheet). MCU: STM32G071CBT6 (LQFP-48), 3.
 | 1 | PC13 | EXP_INT_R | in | INT# of the right TCA9535 (0x21), open drain, active low | 10k pull-up |
 | 2 | PC14 | BTN_NEXT | in | Button NEXT (SW1) to GND, active low | 10k pull-up |
 | 3 | PC15 | BTN_OUT | in | Button OUT (SW2) to GND, active low | 10k pull-up |
-| 8 | PF0 | OUT_HPD_A | in | OUT-A sink HPD through 51k/150k divider (5 V → 3.73 V) | 150k pull-down |
-| 9 | PF1 | OUT_HPD_B | in | OUT-B sink HPD, same divider | 150k pull-down |
+| 8 | PF0 | SPARE0 | — | J6 pin 1, DNP | — |
+| 9 | PF1 | SPARE1 | — | J6 pin 2, DNP | — |
 | 10 | PF2 | NRST | — | Reset: SW3, SWD headers, FT231XS CBUS0 through Q2 | 10k pull-up, 100n |
 | 11 | PA0 | SEL_L0 | out | Left tree level 1 (M1L0..3 SEL) | 10k pull-up |
 | 12 | PA1 | SEL_L1 | out | Left tree level 2 (M2L0..1 SEL) | 10k pull-up |
@@ -23,8 +23,8 @@ Source of truth: `gen/main_sch.py` (MCU sheet). MCU: STM32G071CBT6 (LQFP-48), 3.
 | 19 | PB0 | DMX_EN | out | EN of the output demux, high = enabled | 10k pull-up |
 | 20 | PB1 | HPD_KILL | out | High = Q3 pulls the HPD seen by the source low | 10k pull-up (killed) |
 | 21 | PB2 | TDP_EN | out | TDP0604 EN, low = reset / power down | 10k pull-down |
-| 22 | PB10 | SPARE0 | — | J6 (DNP 1x6) | — |
-| 23 | PB11 | SPARE1 | — | J6 | — |
+| 22 | PB10 | OUT_HPD_A | analog | ADC_IN11, 82k/82k divider | 82k pull-down |
+| 23 | PB11 | OUT_HPD_B | analog | ADC_IN15, 82k/82k divider | 82k pull-down |
 | 24 | PB12 | LED_LATCH | out | 74HC595 RCLK (latch, rising edge) | — |
 | 25 | PB13 | LED_SCK | out | 74HC595 SRCLK, SPI2_SCK (AF0) | — |
 | 26 | PB14 | LED_OE | out | 74HC595 OE#, low = outputs on | 10k pull-up (LEDs off) |
@@ -77,6 +77,7 @@ with SEL low. The other half's select lines are don't care; keep them static to 
    LV snooping. Keep DDCBUF_EN (0x10 bit 0) clear. Verify configuration and
    clear PD_EN (0x09 bit 0) last. Repeat after any reset of U16.
 3. Check the selected OUT_HPD with DMX_EN low so the kill FET cannot load the sink.
+   Use the [ADC acquisition settings](design-note.md#low-hpd-voltage) and [threshold helper](../fw/hpd.h).
    Require a fresh positive input +5 V reading and valid sink HPD. Release HPD_KILL,
    enable DMX_EN, wait 1 ms, then recheck both inputs before raising MUX_EN.
    Allow another 1 ms for the tree to settle. The source sees HPD upon connection.

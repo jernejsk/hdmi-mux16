@@ -407,7 +407,7 @@ def input_escape(pad, via):
     x, y = pad
     direction = 1 if x > 64 else -1
     return [pad, (x, y + 1.005), (x + direction * .100, y + 1.205),
-            (via[0], y + 1.705), via]
+            (via[0] - direction * .075, via[1] - .3475)]
 
 
 def gap_escape(pcb, bd, ref, pin, a, b, back=False, gap=1.0, dmin=0.85):
@@ -441,7 +441,7 @@ def gap_escape(pcb, bd, ref, pin, a, b, back=False, gap=1.0, dmin=0.85):
     if back:
         # Leave the TMDS return via row on B.Cu before the grid router starts.
         x, y = pts[-1]
-        pcb.track(net, [(x, y), (x, y - (.6525 if pin == '14' else 1.0))], B, 0.15)
+        pcb.track(net, [(x, y), (x, y - .6525)], B, 0.15)
 
 
 def route_l4_tdp(pcb, report):
@@ -486,6 +486,12 @@ def route_l4_tdp(pcb, report):
     finish_end(bd, end, order, lead=TDP_LEAD, fan=True)
     for c in bd.conds():
         pts = c.points(bd.line)
+        # Shift the outer diagonal bends toward U16 to clear the
+        # sideband vias while retaining the length of each conductor.
+        if c.net in ('MUX_D2N', 'MUX_CKP'):
+            pts = [(x, y - .18 if any(abs(y-ye-offset) < 1e-5
+                                     for offset in (1.00710678, 1.75710678)) else y)
+                   for x, y in pts]
         pcb.track(c.net, pts, F, 0.15)
         report[c.net] += length(pts)
     for pin, a, b in (('11', 0, 1), ('14', 1, 2), ('17', 2, 3)):

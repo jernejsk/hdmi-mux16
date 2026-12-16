@@ -183,8 +183,8 @@ def docs(board):
 ASSEMBLY = {
     'main': """- Hand-soldered THT: 18 HDMI receptacle shell legs (4 each), barrel jack, USB-C shell pegs.
 - DNP (footprints only, not in the BOM): input TMDS ESD, debug/expansion headers J5-J9, EQ straps, DDC/CEC pull-ups.
-- Confirm U16 availability before ordering. Verify C25794 placement in the assembler preview.
-  Its offset and rotation assume the same symmetric 0402 footprint as the other divider resistors.
+- Confirm U16 availability before ordering. Check R88, R89, R94 and R95 are all 82 kΩ (C4142).
+  Verify the symmetric 0402 placement in the assembler preview.
 - Keep the 0.125 mm inner GND webs and 0.155 mm plane clearances. Review antipads before CAM edits.
 - Fit R139–R141. Follow [the pilot procedure](../../docs/main-bringup.md) before connecting multiple DUTs.""",
     'phase0': """- **Archived. Do not fabricate. The redriver channel mapping is incorrect.**\n- Hand-soldered THT: 4 HDMI receptacle shell legs (4 each), barrel jack.

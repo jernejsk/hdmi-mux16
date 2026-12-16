@@ -108,7 +108,7 @@ The sideband rules exist to keep EDID live from the real sink and to make sure a
 | 13 | CEC | From demux CEC; optional 27 kΩ pull-up to 3.3 V DNP footprint |
 | 15, 16 | SCL, SDA | From demux DDC. **No board pull-ups by default:** the DUT's own 1.5–2 kΩ source pull-ups pass through the mux and the sink has its own 47 kΩ. DNP 10 kΩ footprints to 5V\_OUTx, only if Phase 0 shows slow rise times |
 | 18 | +5 V to sink | From 5V\_SYS through a per-output current-limited load switch with reverse-current blocking and an enable pin driven by the MCU (OUT5V\_EN\_x, pulled on). Must supply ≥ 55 mA at 4.8–5.3 V |
-| 19 | HPD | From demux HPD; also to an MCU input through a divider (51 kΩ / 150 kΩ) for OUT\_HPD\_A / OUT\_HPD\_B sensing |
+| 19 | HPD | From demux HPD; also to an MCU ADC through a divider (82 kΩ / 82 kΩ) for OUT\_HPD\_A / OUT\_HPD\_B sensing |
 
 ### Rules
 
@@ -167,7 +167,7 @@ An STM32G0 MCU behind an FTDI USB-to-UART bridge drives all select, enable and H
 | OUT5V\_FLT\_A, OUT5V\_FLT\_B | in | up | Load switch fault flags |
 | I2C1\_SCL / I2C1\_SDA | od | 4.7 k up to 3.3 V | 2 × TCA9555, TDP0604 configuration |
 | EXP\_INT\_L, EXP\_INT\_R | in | 10 k up | TCA9555 interrupts |
-| OUT\_HPD\_A, OUT\_HPD\_B | in | divider | Output HPD sense (5 V → 3.3 V divider) |
+| OUT\_HPD\_A, OUT\_HPD\_B | in | divider | Output HPD sense (5 V → 2.5 V ADC input) |
 | LED\_SCK, LED\_DAT, LED\_LATCH, LED\_OE | out | LED\_OE up (off) | 74HC595 chain (crosses to both sides) |
 | LED\_STATUS, LED\_OUTA, LED\_OUTB | out | — | Status LEDs |
 | BTN\_NEXT, BTN\_OUT | in | up | Push buttons to GND |
@@ -183,7 +183,7 @@ An STM32G0 MCU behind an FTDI USB-to-UART bridge drives all select, enable and H
 
 - 16 × input +5 V: divider (≥ 100 kΩ total, output ≤ 3.3 V at 5.3 V in) to the TCA9555 on the same side, 100 nF filter cap optional. TCA9555s at 3.3 V, I2C addresses set by A0–A2 straps (two different addresses, both clear of the TDP0604 address).
 - Per side, the TCA9555 and the two 74HC595s sit at the outer edge next to the connectors, so the long sense and LED traces stay outside the TMDS areas; only I2C (2 wires + INT) and the shift-register chain (4 wires) cross the board.
-- 2 × output HPD: divider to MCU GPIO.
+- 2 × output HPD: 82 kΩ / 82 kΩ divider to PB10 and PB11. Follow the [ADC requirements](design-note.md#low-hpd-voltage).
 - MCU internal temperature and VREFINT for diagnostics (no extra parts).
 
 ## Debug and firmware flashing

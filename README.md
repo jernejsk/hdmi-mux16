@@ -1,6 +1,8 @@
 # HDMI-MUX16
 
 **Main rev B pilot** — [bring-up, simulation limits and acceptance tests](docs/main-bringup.md).
+The current PCB requires ADC-based HPD sensing on PB10 and PB11.
+[Threshold code](fw/hpd.h) is provided for integration into the controller firmware.
 Do not order the archived rev A boards. Their redriver channel mapping is incorrect.
 
 Passive 16-input, 2-output HDMI 2.0 switch for a board farm: a TS3DV642 mux tree, a TDP0604 linear
@@ -36,6 +38,7 @@ for the optional TI receiver model.
 
 ```sh
 python3 -m unittest discover -s bench
+cc -std=c11 -Wall -Wextra -Werror fw/test_hpd.c -o /tmp/test_hpd && /tmp/test_hpd
 python3 gen/test_grouter.py
 python3 gen/test_crossover.py
 python3 gen/drcfilter.py hw/main/hdmi-mux16.kicad_pcb
@@ -47,7 +50,7 @@ python3 gen/check_release.py   # compare existing plots to a fresh export
 After an intentional change, run `python3 gen/fab.py` to replace the main
 fabrication files and repeat the audit. Use `--no-stock` for offline export.
 
-### Recreate the power update
+### Recreate the power and HPD updates
 
 The routed board in commit `6ad04f69d67f` records the baseline including all
 manual repairs. Replay the subsequent copper edits in a scratch directory.
@@ -58,6 +61,9 @@ work=$(mktemp -d)
 git show 6ad04f69d67f:hw/main/hdmi-mux16.kicad_pcb > "$work/hdmi-mux16.kicad_pcb"
 cp hw/main/hdmi-mux16.kicad_pro "$work/"
 python3 gen/revb_feed.py "$work/hdmi-mux16.kicad_pcb"
+mkdir "$work/adc"
+cp hw/main/hdmi-mux16.kicad_pro "$work/adc/"
+python3 gen/revb_hpd.py "$work/hdmi-mux16.kicad_pcb" "$work/adc/hdmi-mux16.kicad_pcb"
 ```
 
 ### Generate a new layout

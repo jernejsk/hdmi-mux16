@@ -1,13 +1,13 @@
 layer,bank,x_mm,y_mm,continuous_120um
-In1.GND,row,62.3,66.9325,False
+In1.GND,row,62.3,66.9325,True
 In1.GND,row,64.0,66.9325,True
-In1.GND,row,65.7,66.9325,False
+In1.GND,row,65.7,66.9325,True
 In1.GND,column,67.48,68.7125,True
 In1.GND,column,67.48,70.4125,True
 In1.GND,column,67.48,72.1125,True
-In2.GND,row,62.3,66.9325,False
+In2.GND,row,62.3,66.9325,True
 In2.GND,row,64.0,66.9325,True
-In2.GND,row,65.7,66.9325,False
+In2.GND,row,65.7,66.9325,True
 In2.GND,column,67.48,68.7125,True
 In2.GND,column,67.48,70.4125,True
 In2.GND,column,67.48,72.1125,True

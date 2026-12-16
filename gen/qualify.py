@@ -123,8 +123,8 @@ def reference_planes():
         name = board.GetLayerName(layer)
         row = sorted(w for w in webs if w[:2] == (name, 'row'))
         column = [w for w in webs if w[:2] == (name, 'column')]
-        require(len(row) == len(column) == 3 and row[1][-1] and all(w[-1] for w in column),
-                'Check center row and all column ground webs on ' + name)
+        require(len(row) == len(column) == 3 and all(w[-1] for w in row + column),
+                'Check all row and column ground webs on ' + name)
     save('returns', ['net', 'x_mm', 'y_mm', 'nearest_ground_via_mm'], rows)
     save('inner', ['net', 'length_mm'], [(n, round(d, 3)) for n, d in sorted(inner.items())])
     print('L3 routed nets:', len(inner), 'maximum distance to return via (mm):', max(r[-1] for r in rows))
@@ -214,24 +214,38 @@ def ddc():
 
 
 def hpd():
-    # Thevenin sources, selected demux, minimum chip pull-down, nominal divider.
-    # Compare released, killed and disconnected senses (worst switch resistance).
+    for pin, net in zip(('22', '23', '8', '9'), ('OUT_HPD_A', 'OUT_HPD_B', 'SPARE0', 'SPARE1')):
+        require(pads['U4'][pin] == net, 'Wrong U4 pin for ' + net)
     rows = []
-    for voltage in (2.4, 3.3, 5.0, 5.3):
+    # Bound input error by 1 uA of leakage plus 25 mV of ADC/reference error.
+    # Treat the killed path as a 1 ohm pull-down after the series resistor.
+    for voltage in (0, 0.8, 2.4, 3.3, 5.0, 5.3):
         for source in (10, 1000, 2000, 4700):
             for mode in ('isolated', 'killed', 'released'):
                 rd = 110000 if mode == 'released' else 1
                 branch = 1e12 if mode == 'isolated' else 9.5 + 10000 + rd
-                jack = voltage / (1 + source / 201000 + source / branch)
-                gpio = jack * 150 / 201
+                jack = voltage / (1 + source / 164000 + source / branch)
                 ic = jack * rd / branch
-                rows.append([voltage, source, mode, round(jack, 3), round(gpio, 3), round(ic, 3),
-                             gpio >= 0.70 * 3.3, ic >= 2.0 if mode == 'released' else ic <= 0.8])
-    save('hpd', ['V', 'source_ohm', 'mode', 'jack_V', 'gpio_V', 'ic_V', 'gpio_high', 'ic_ok'], rows)
-    print('Released HPD at 1k source (V, ohm, mode, jack, GPIO, IC, high, IC OK):')
-    for row in rows:
-        if row[1:3] == [1000, 'released']:
-            print(row)
+                samples = []
+                for upper in (81180, 82820):
+                    for lower in (81180, 82820):
+                        r = upper + source * branch / (source + branch)
+                        v = voltage * branch / (source + branch) * lower / (r + lower)
+                        require(r * lower / (r + lower) < 50000, "ADC source impedance")
+                        err = .025 + 1e-6 * r * lower / (r + lower)
+                        samples.extend((v - err, v + err))
+                lo, hi = min(samples), max(samples)
+                require(hi < 3.0, 'ADC headroom')
+                if voltage <= .8:
+                    require(hi < .65, 'HPD low threshold')
+                elif mode != 'killed':
+                    require(lo > .90, 'HPD high threshold')
+                ok = 2.0 <= ic if voltage >= 2.4 and mode == 'released' else ic <= .8
+                require(ok, 'Redriver HPD threshold')
+                rows.append([voltage, source, mode, *[round(v, 4) for v in (jack, jack/2, lo, hi, ic)], ok])
+    save('hpd', ['V', 'source_ohm', 'mode', 'jack_V', 'adc_V', 'adc_min_V', 'adc_max_V',
+                 'ic_V', 'ic_ok'], rows)
+    print('HPD ADC and nominal redriver thresholds passed', len(rows), 'cases')
 
 
 def save(name, cols, rows):

@@ -103,13 +103,13 @@ The original 0.2 mm clearance and 0.2 mm minimum zone width merged antipads
 across both via banks. Rev B now uses 0.155 mm clearance and 0.125 mm
 minimum zone width on L2 and L3. The RD_VCC escape moved 0.3475 mm toward
 U16. Four GND vias moved 0.09 mm outward to maintain 0.5 mm edge clearance.
-No high-speed tracks moved.
+Two 45° bends on MUX_D2N and MUX_CKP moved 0.18 mm toward U16.
+The changes preserve the lengths of both conductors.
 
 [Filled-plane samples](qualification/webs.csv) check a 0.12 mm strip on a
 10 µm grid across each inter-pair gap. Both planes have all three column
-bridges and the middle row bridge. MUX_HPD and RD_MODE still interrupt
-the two outer row bridges. RD_MODE connects directly to U16, even with its
-strap omitted. Grounding its via would change the operating mode.
+and all three row bridges. MUX_HPD and RD_MODE now escape 0.3475 mm
+closer to U16 and 0.075 mm toward the center, preserving the MODE strap and clearing the return paths.
 The via model omits the planes. Check CAM artwork, then test on hardware.
 
 ## Layout rules and how they are enforced
@@ -201,14 +201,8 @@ The archived Phase 0 board retains its original resistor values. The following a
   110 kΩ HPD_IN pull-down, 10 kΩ series gives 2.2 V from a stiff 2.4 V source.
   Verify at least 2.0 V at the IC when released. Keep LV snoop pull-ups DNP
   because the device includes pull-ups to VIO.
-- Main R88/R89 and R94/R95 use 51 kΩ over 150 kΩ to reduce HPD loading.
-  A loaded 3.3 V HPD gives 2.46 V nominal. At 5.3 V the upper
-  1% tolerance corner gives 3.98 V. Use [STM32G071](https://www.st.com/resource/en/datasheet/stm32g071cb.pdf)
-  PF0/PF1 as FT digital inputs without internal pulls or HSE. Check HPD with
-  the board off as well, since the absolute limit at VDD = 0 is 4 V.
-  A 2.4 V high gives only 1.79 V. Sinks with weak or low HPD require a
-  buffered receiver if they fail the GPIO threshold. Do not qualify those
-  sinks on the divider alone.
+- R88/R89 and R94/R95 each form an 82 kΩ / 82 kΩ divider.
+  See the ADC requirements below. J6 pins 1 and 2 now use PF0 and PF1.
 
 The tree has no independent source-power interlock. Reset isolates it, but a
 running or stuck controller can hold it on after a DUT loses power. R7 remains
@@ -218,9 +212,19 @@ requires hardware gating from the selected source's power-good signal.
 ### Low HPD voltage
 
 [STM32G071 pin definitions](https://www.st.com/resource/en/datasheet/stm32g071cb.pdf#page=45)
-confirm PB10 and PB11 support ADC_IN11 and ADC_IN15. Both go to J6 and
-remain spare on this pilot. An ADC option would need new routing, a divider
-with headroom at minimum VDDA, sampling-time analysis and firmware. A
-100 kΩ / 150 kΩ divider reaches 3.18 V nominal at 5.3 V. Check power-off
-injection and analog limits before adopting it. The PF0/PF1 digital sensing
-limitation still applies to weak sinks.
+confirm PB10 and PB11 support ADC_IN11 and ADC_IN15. Configure both as
+analog inputs without pulls. A 5.3 V high produces at most 2.677 V from
+divider tolerances alone. The nominal source impedance is 41 kΩ.
+Even at +1% with a 4.7 kΩ source, it stays below 43 kΩ,
+within [ST table 59](https://www.st.com/resource/en/datasheet/stm32g071cb.pdf#page=89).
+Use calibrated 12-bit conversions with VDDA compensation and at least 20 µs
+acquisition (160.5 cycles at 8 MHz). Discard the first conversion after
+switching channels. Verify settling on the actual board.
+
+Assert above 0.90 V and clear below 0.65 V at the ADC. Require a fresh high
+before enabling a route. Treat an invalid or stale reading as disconnected.
+The [DC sweep](qualification/hpd.csv) assumes ±1% resistors, ±1 µA input
+leakage and ±25 mV measurement error. Verify these budgets on hardware,
+including noise on the long sense traces and backfeed with power off.
+These thresholds require firmware support. They do not change the
+redriver's own HPD threshold.
