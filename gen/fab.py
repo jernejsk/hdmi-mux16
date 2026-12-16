@@ -100,7 +100,7 @@ def nat(r):
     return (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))
 
 
-def bom_cpl():
+def assembly_data():
     board = pcbnew.LoadBoard(PCB)
     groups, cpl, missing = {}, [], []
     for fp in board.GetFootprints():
@@ -118,11 +118,17 @@ def bom_cpl():
         j = JLC_ROT.get(lcsc)
         if j is None:
             missing.append(lcsc)
-            j = {'offset': [0, 0], 'rotation': 0}
+            continue
         tx, ty = kicad_rot(j['offset'], phi)
         x, y = pcbnew.ToMM(pos.x) + tx, pcbnew.ToMM(pos.y) + ty
         cpl.append((fp.GetReference(), x, -y, 'Top' if fp.GetLayer() == pcbnew.F_Cu else 'Bottom',
                     (phi + j['rotation']) % 360))
+    if missing:
+        raise SystemExit('Missing CPL rotation data for ' + ' '.join(sorted(set(missing))))
+    return groups, cpl
+
+
+def bom_cpl(groups, cpl):
     with open(os.path.join(FAB, 'bom_jlc.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'Qty'])
@@ -133,7 +139,6 @@ def bom_cpl():
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
         for r in sorted(cpl, key=lambda r: nat(r[0])):
             w.writerow([r[0], '%.4fmm' % r[1], '%.4fmm' % r[2], r[3], '%g' % r[4]])
-    return groups, sorted(set(missing))
 
 
 def stock_check(groups, boards):
@@ -219,13 +224,12 @@ def main():
             run('kicad-cli', 'sch', 'erc', '--severity-error', '--exit-code-violations',
                 '-o', os.path.join(work, 'erc.rpt'), SCH)
         subprocess.run([sys.executable, os.path.join(GEN, 'drcfilter.py'), PCB], check=True)
+    groups, cpl = assembly_data()
     z = gerbers()
-    groups, missing = bom_cpl()
+    bom_cpl(groups, cpl)
     notes(board)
     print('gerbers:', z)
     print('BOM lines:', len(groups), ' placements:', sum(len(v) for v in groups.values()))
-    if missing:
-        raise SystemExit('Missing CPL rotation data for ' + ' '.join(missing))
     if not a.no_docs:
         docs(board)
     if not a.no_stock:

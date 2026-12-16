@@ -40,6 +40,7 @@ for the optional TI receiver model.
 python3 -m unittest discover -s bench
 cc -std=c11 -Wall -Wextra -Werror fw/test_hpd.c -o /tmp/test_hpd && /tmp/test_hpd
 python3 gen/test_grouter.py
+python3 gen/test_fab.py
 python3 gen/test_crossover.py
 python3 gen/drcfilter.py hw/main/hdmi-mux16.kicad_pcb
 python3 gen/check_ground.py

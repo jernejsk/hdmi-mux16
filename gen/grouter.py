@@ -80,6 +80,22 @@ def disk(r):
     return np.array(off or [(0, 0)], np.int32).ravel(), len(off) or 1
 
 
+def protect_island(grid, inner, margin=1.0):
+    from main_finish import CTRL
+    if CTRL:
+        x0, y0, x1, y1 = CTRL
+        sl = grid.win(x0-margin, y0-margin, x1+margin, y1+margin)
+        if sl is not None:
+            region = inner[sl]
+            # Preserve stronger obstacles. Bit 4 allows vias but excludes tracks.
+            region[region == 2] = 3  # also block non-sideband tracks in the TMDS fringe
+            region[region == 0] = 4
+
+
+def expansion_budget(grid, win):
+    return 1_400_000 if win is not None else 4 * grid.hard.size
+
+
 class Grid:
     def __init__(self, w, h):
         self.w, self.h = w, h
@@ -270,9 +286,7 @@ class Router:
             # Rev B: keep the bottom crossover reference plane and the control
             # supply island intact, including a margin around each perimeter.
             inner = g.hard[LAYERS.index(pcbnew.In2_Cu)]
-            # Bit 4 excludes tracks but lets through vias cross the island.
-            island = inner[int(137/RES):, int(43/RES):int(81/RES)]
-            island[island == 0] = 4
+            protect_island(g, inner)
             from transition import bounds
             x0, y0, x1, y1 = bounds(self.b)
             inner[int(y0/RES):int(y1/RES), int(x0/RES):int(x1/RES)] = 3
@@ -354,7 +368,8 @@ class Router:
         g = self.g
         w0, vd, _, hm = self.params(net)
         w = w or w0
-        maxexp = maxexp or 1400000   # bound a failed search before trying rip-up or neck-down
+        if maxexp is None:
+            maxexp = expansion_budget(g, win)
         st = np.zeros(g.hard.shape, np.uint8)
         bb = [g.nx, g.ny, 0, 0]
         for cells, bit in ((src, 1), (dst, 2)):
