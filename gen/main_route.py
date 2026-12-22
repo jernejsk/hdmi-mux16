@@ -2,7 +2,7 @@
 """Routing of everything but TMDS: GND via fan-out (called by the board scripts), then
 gen/grouter.py for the rest.
 
-python3 gen/main_route.py [--p0] [rounds]     (main board, or the Phase 0 board with --p0)
+python3 gen/main_route.py [rounds]
 
 Run it again to continue: the tracks it made are kept and only the open nets are routed.
 """
@@ -65,11 +65,8 @@ def gnd_fanout(pcb, w, h, net='GND', open_=0.0):
 def main():
     sys.path.insert(0, GEN)
     import grouter
-    if '--p0' in sys.argv:
-        from p0_pcb import HW, PRJ, W, H
-    else:
-        from main_pcb import HW, PRJ, W, H
-        grouter.LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu)
+    from main_pcb import HW, PRJ, W, H
+    grouter.LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu)
     from project import write_project
     build = os.path.join(HW, 'build')
     os.makedirs(build, exist_ok=True)

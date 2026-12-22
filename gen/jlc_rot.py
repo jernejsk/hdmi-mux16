@@ -27,7 +27,7 @@ import json  # noqa: E402
 from pcbbase import FPDIR, LIBDIR  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(GEN, '..'))
-PCBS = [os.path.join(ROOT, 'hw', 'main', 'hdmi-mux16.kicad_pcb'), os.path.join(ROOT, 'hw', 'phase0', 'hdmi-mux16-p0.kicad_pcb')]
+PCBS = [os.path.join(ROOT, 'hw', 'main', 'hdmi-mux16.kicad_pcb')]
 
 
 def kicad_fp(name):

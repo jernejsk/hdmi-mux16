@@ -2,10 +2,9 @@
 
 Companion to [spec.md](spec.md). Firmware view: [pinmap.md](pinmap.md).
 
-Both boards are generated. For the main board, `gen/main_sch.py` writes the schematic, `gen/main_pcb.py` places the
+The board is generated. `gen/main_sch.py` writes the schematic, `gen/main_pcb.py` places the
 parts and routes TMDS, `gen/main_route.py` routes everything else with a small grid router
-(`gen/grouter.py`, search core in `gen/grt.c`) and `gen/main_finish.py` adds silkscreen, pours and stitching. The Phase 0 board has its own `p0_*`
-scripts. See the README for the order.
+(`gen/grouter.py`, search core in `gen/grt.c`) and `gen/main_finish.py` adds silkscreen, pours and stitching. See the README for the order.
 
 The released main PCB also incorporates reused low-speed routes, manual cleanup
 and rerouting. Start production exports from the committed board. Regenerating
@@ -182,15 +181,7 @@ LCSC numbers for every fitted part are in `gen/parts.py` and the generated BOM.
 | HDMI receptacle, 18x | C2858275 | C2858275 | THT shell legs |
 | USB-C | TYPE-C-31-M-12 | C165948 | — |
 
-## Archived Phase 0
-
-The checked-in Phase 0 files are rev A historical material and share the lane
-mapping error. The main-board pilot replaces this build. The shared generator
-has changed, so rerunning the old recipe does not reproduce those archived files.
-
 ## Isolation and HPD
-
-The archived Phase 0 board retains its original resistor values. The following applies to the main board.
 
 - Main R32 pulls MUX_EN down with 1 kΩ. Budgeting 10 µA per
   [TS3DV642](https://www.ti.com/lit/ds/symlink/ts3dv642.pdf) EN input gives

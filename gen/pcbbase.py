@@ -1,4 +1,4 @@
-"""Board construction helpers shared by the main and Phase 0 boards (pcbnew API)."""
+"""Board construction helpers (pcbnew API)."""
 import math
 import os
 import subprocess

@@ -1,4 +1,4 @@
-"""Circuit blocks shared by the main board and the Phase 0 board."""
+"""Circuit blocks of the main board."""
 from parts import PARTS, VALUES
 
 LANES = ('D2', 'D1', 'D0', 'CK')          # TS3DV642 channel k carries LANES[k] on every device

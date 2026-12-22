@@ -12,16 +12,14 @@ redriver and a TS3DV642 output demux, controlled by an STM32G071 behind an FT231
 - [docs/spec.md](docs/spec.md): design specification
 - [docs/design-note.md](docs/design-note.md): stackup, TMDS lengths, deviations, parts
 - [docs/pinmap.md](docs/pinmap.md): MCU pins, I2C devices, LED chain, select logic for the firmware
-- [docs/phase0-test.md](docs/phase0-test.md): Phase 0 board bring-up and exit tests
 
 ## Layout
 
 | Path | Content |
 | --- | --- |
 | `hw/main/` | Main board KiCad project (`hdmi-mux16.kicad_pro`) |
-| `hw/phase0/` | Phase 0 test board KiCad project (`hdmi-mux16-p0.kicad_pro`) |
 | `hw/lib/` | Project symbols, footprints and 3D models |
-| `fab/main/`, `fab/phase0/` | JLCPCB files: gerbers zip, BOM, CPL, fab notes, schematic PDF, renders |
+| `fab/main/` | JLCPCB files: gerbers zip, BOM, CPL, fab notes, schematic PDF, renders |
 | `gen/` | Generators: everything under `hw/` and `fab/` is produced by these scripts |
 
 ## Regenerating
@@ -97,8 +95,8 @@ python3 gen/main_route.py
 python3 gen/main_finish.py
 ```
 
-The Phase 0 schematic, PCB and manufacturing package are frozen at
-`43b909661f1c`, with a warning in the fabrication notes. Do not order them.
+The Phase 0 test board was removed. Its last revision is `43b909661f1c`. Do not
+order it: the redriver lane mapping is wrong.
 
 `gen/jlc_rot.py` reads JLCPCB footprints downloaded with
 `easyeda2kicad --footprint --symbol --lcsc_id=<LCSC> --output <dir>/<LCSC>/lib`.

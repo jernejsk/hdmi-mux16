@@ -2,7 +2,7 @@
 """JLCPCB fabrication outputs: gerbers + drill zip, BOM, CPL, fab notes, schematic PDF, renders,
 stock check.
 
-python3 gen/fab.py [--p0] [--boards N] [--no-stock] [--no-docs]     -> fab/main/ or fab/phase0/
+python3 gen/fab.py [--boards N] [--no-stock] [--no-docs]     -> fab/main/
 """
 import argparse
 import csv
@@ -21,7 +21,7 @@ import pcbnew
 GEN = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, GEN)
 ROOT = os.path.normpath(os.path.join(GEN, '..'))
-BOARDS = {'main': 'hdmi-mux16', 'phase0': 'hdmi-mux16-p0'}
+BOARDS = {'main': 'hdmi-mux16'}
 NAME = PCB = SCH = FAB = None
 
 
@@ -167,17 +167,9 @@ def stock_check(groups, boards):
     return bad
 
 
-def size(board):
-    if board == 'main':
-        from main_pcb import H, W
-    else:
-        from p0_pcb import H, W
-    return W, H
-
-
 def docs(board):
     run('kicad-cli', 'sch', 'export', 'pdf', '-o', os.path.join(FAB, NAME + '-schematic.pdf'), SCH)
-    W, H = size(board)
+    from main_pcb import H, W
     w, h = 1800, int(1800 * H / W)
     for side in ('top', 'bottom'):
         subprocess.run(['kicad-cli', 'pcb', 'render', '--side', side, '--width', str(w), '--height', str(h),
@@ -193,38 +185,31 @@ ASSEMBLY = {
   Verify the symmetric 0402 placement in the assembler preview.
 - Keep the 0.125 mm inner GND webs and 0.155 mm plane clearances. Review antipads before CAM edits.
 - Fit R139–R141. Follow [the pilot procedure](../../docs/main-bringup.md) before connecting multiple DUTs.""",
-    'phase0': """- **Archived. Do not fabricate. The redriver channel mapping is incorrect.**\n- Hand-soldered THT: 4 HDMI receptacle shell legs (4 each), barrel jack.
-- DNP (footprints only, not in the BOM): input TMDS ESD, CTRL header (2.54 mm 2x12), DDC/CEC pull-ups,
-  TDP0604 strap resistors, the alternative select straps.
-- TDP0604 stock at LCSC is low: buy ahead and consign if JLCPCB has none.""",
 }
 
 
 def notes(board):
     from main_finish import REV
-    W, H = size(board)
-    title = 'main board' if board == 'main' else 'Phase 0 test board'
+    from main_pcb import H, W
     holes = sum(1 for fp in pcbnew.LoadBoard(PCB).GetFootprints() if str(fp.GetReference()).startswith('H'))
     with open(os.path.join(FAB, 'fab-notes.md'), 'w') as f:
-        f.write(NOTES.format(title=title, rev=REV if board == 'main' else 'A', w=W, h=H, name=NAME, holes=holes, assembly=ASSEMBLY[board]))
+        f.write(NOTES.format(title='main board', rev=REV, w=W, h=H, name=NAME, holes=holes, assembly=ASSEMBLY[board]))
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--p0', action='store_true', help='Phase 0 test board')
     ap.add_argument('--boards', type=int, default=2)
     ap.add_argument('--no-stock', action='store_true')
     ap.add_argument('--no-docs', action='store_true')
     a = ap.parse_args()
-    board = 'phase0' if a.p0 else 'main'
+    board = 'main'
     select(board)
     os.makedirs(FAB, exist_ok=True)
-    if board == 'main':
-        # Do not replace release files with an incomplete routing checkpoint.
-        with tempfile.TemporaryDirectory() as work:
-            run('kicad-cli', 'sch', 'erc', '--severity-error', '--exit-code-violations',
-                '-o', os.path.join(work, 'erc.rpt'), SCH)
-        subprocess.run([sys.executable, os.path.join(GEN, 'drcfilter.py'), PCB], check=True)
+    # Do not replace release files with an incomplete routing checkpoint.
+    with tempfile.TemporaryDirectory() as work:
+        run('kicad-cli', 'sch', 'erc', '--severity-error', '--exit-code-violations',
+            '-o', os.path.join(work, 'erc.rpt'), SCH)
+    subprocess.run([sys.executable, os.path.join(GEN, 'drcfilter.py'), PCB], check=True)
     groups, cpl = assembly_data()
     z = gerbers()
     bom_cpl(groups, cpl)
